@@ -31,14 +31,14 @@ function AboutDialog({ onClose }: { onClose: () => void }) {
       <div className="modal about-modal" onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>About DBDRust</span>
-          <button onClick={onClose}>Fechar</button>
+          <button onClick={onClose}>Close</button>
         </div>
         <div className="about-body">
           <p>
-            Reescrita em Rust + Tauri do DBDesigner Fork (modelagem EER + export
-            SQL).
+            Rust + Tauri rewrite of DBDesigner Fork (EER modeling + SQL
+            export).
           </p>
-          <p>Licença GPL-3.0. Comportamento-alvo: DBDesigner original.</p>
+          <p>License GPL-3.0. Target behavior: original DBDesigner.</p>
         </div>
       </div>
     </div>
@@ -99,8 +99,8 @@ export default function App() {
         markSaved(saved.xml);
         setSaveInfo(
           state.dirty
-            ? `Alterações salvas em ${saved.path}`
-            : `Salvo em ${saved.path}`,
+            ? `Changes saved to ${saved.path}`
+            : `Saved to ${saved.path}`,
         );
       }
     } catch (e) {
@@ -450,20 +450,20 @@ export default function App() {
     <div className="app">
       <MenuBar menus={menus} />
 
-      {busy && <div className="info">Abrindo...</div>}
+      {busy && <div className="info">Opening...</div>}
       {error && (
         <div className="error" role="alert">
-          Erro: {error}
+          Error: {error}
         </div>
       )}
       {saveInfo && <div className="info">{saveInfo}</div>}
 
       {!loaded && (
         <main className="empty">
-          <h1>Abra um modelo do DBDesigner</h1>
+          <h1>Open a DBDesigner model</h1>
           <p>
-            Use <strong>File → Open...</strong> para carregar um arquivo{" "}
-            <code>.xml</code> (ex.: <code>order.xml</code> do projeto original).
+            Use <strong>File → Open...</strong> to load an{" "}
+            <code>.xml</code> file (e.g., <code>order.xml</code> from the original project).
           </p>
         </main>
       )}
@@ -507,7 +507,7 @@ export default function App() {
                 ) : (
                   <aside className="sidebar">
                     <div className="sidebar-empty">
-                      Selecione uma tabela, relação, nota, imagem ou região.
+                      Select a table, relation, note, image, or region.
                     </div>
                   </aside>
                 )}

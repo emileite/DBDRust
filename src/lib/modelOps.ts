@@ -391,10 +391,10 @@ export function toggleIndexColumn(
 export const RELATION_KINDS: { value: number; label: string }[] = [
   { value: 0, label: "1:1" },
   { value: 1, label: "1:n" },
-  { value: 2, label: "1:n (não-identificadora)" },
+  { value: 2, label: "1:n (non-identifying)" },
   { value: 3, label: "n:m" },
-  { value: 4, label: "1:1 (subtipo)" },
-  { value: 5, label: "1:1 (não-identificadora)" },
+  { value: 4, label: "1:1 (subtype)" },
+  { value: 5, label: "1:1 (non-identifying)" },
 ];
 
 export const REF_ACTIONS: { value: number; label: string }[] = [
@@ -423,7 +423,7 @@ export function createNote(model: Model, x = 80, y = 80): Model {
     name: `Note_${n}`,
     x,
     y,
-    text: "Nota",
+    text: "Note",
   });
   return next;
 }

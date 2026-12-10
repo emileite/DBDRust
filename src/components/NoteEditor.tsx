@@ -21,7 +21,7 @@ export default function NoteEditor() {
   if (!note) {
     return (
       <aside className="sidebar">
-        <div className="sidebar-empty">Selecione uma nota no canvas.</div>
+        <div className="sidebar-empty">Select a note on the canvas.</div>
       </aside>
     );
   }
@@ -30,7 +30,7 @@ export default function NoteEditor() {
     <aside className="sidebar">
       <div className="sidebar-section">
         <label className="field">
-          Nota
+          Note
           <input
             key={`note-name-${note.id}`}
             defaultValue={note.name}
@@ -38,7 +38,7 @@ export default function NoteEditor() {
           />
         </label>
         <label className="field">
-          Texto
+          Text
           <textarea
             key={`note-text-${note.id}`}
             rows={10}
@@ -57,7 +57,7 @@ export default function NoteEditor() {
             selectNote(null);
           }}
         >
-          Excluir nota
+          Delete note
         </button>
       </div>
     </aside>

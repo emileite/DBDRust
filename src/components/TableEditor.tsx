@@ -43,7 +43,7 @@ export default function TableEditor() {
     return (
       <aside className="sidebar">
         <div className="sidebar-empty">
-          Selecione uma tabela no canvas para editar suas colunas.
+          Select a table on the canvas to edit its columns.
         </div>
       </aside>
     );
@@ -68,7 +68,7 @@ export default function TableEditor() {
     <aside className="sidebar">
       <div className="sidebar-section">
         <label className="field">
-          Tabela
+          Table
           <input
             key={`name-${table.id}`}
             defaultValue={table.name}
@@ -142,15 +142,15 @@ export default function TableEditor() {
             selectTable(null);
           }}
         >
-          Excluir tabela
+          Delete table
         </button>
       </div>
 
       <div className="sidebar-section">
         <div className="sidebar-header">
-          <h4>Colunas</h4>
+          <h4>Columns</h4>
           <button onClick={() => commitModel((m) => addColumn(m, table.id))}>
-            + Coluna
+            + Column
           </button>
         </div>
 
@@ -219,7 +219,7 @@ export default function TableEditor() {
                 </label>
                 <button
                   className="tiny danger"
-                  title="Remover coluna"
+                  title="Remove column"
                   onClick={() =>
                     commitModel((m) => deleteColumn(m, table.id, column.id))
                   }
@@ -239,7 +239,7 @@ export default function TableEditor() {
               <input
                 className="col-input"
                 key={`comment-${column.id}`}
-                placeholder="comentário"
+                placeholder="comment"
                 defaultValue={column.comments}
                 onBlur={(e) =>
                   commitColumn(column.id, { comments: e.target.value })
@@ -248,16 +248,16 @@ export default function TableEditor() {
             </div>
           ))}
           {table.columns.length === 0 && (
-            <div className="muted">Nenhuma coluna.</div>
+            <div className="muted">No columns.</div>
           )}
         </div>
       </div>
 
       <div className="sidebar-section">
         <div className="sidebar-header">
-          <h4>Índices</h4>
+          <h4>Indices</h4>
           <button onClick={() => commitModel((m) => addIndex(m, table.id))}>
-            + Índice
+            + Index
           </button>
         </div>
         <div className="columns-editor">
@@ -311,7 +311,7 @@ export default function TableEditor() {
                 </div>
                 <button
                   className="tiny danger"
-                  title="Remover índice"
+                  title="Remove index"
                   onClick={() =>
                     commitModel((m) => deleteIndex(m, table.id, index.id))
                   }
@@ -322,7 +322,7 @@ export default function TableEditor() {
             ))}
           {table.indices.every((index) => index.kind === 0) && (
             <div className="muted">
-              Nenhum índice extra (o PRIMARY vem das colunas PK).
+              No extra indices (PRIMARY comes from PK columns).
             </div>
           )}
         </div>

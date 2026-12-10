@@ -26,7 +26,7 @@ export default function RelationEditor() {
     return (
       <aside className="sidebar">
         <div className="sidebar-empty">
-          Selecione uma relação (aresta) no canvas para editar.
+          Select a relation (edge) on the canvas to edit.
         </div>
       </aside>
     );
@@ -61,7 +61,7 @@ export default function RelationEditor() {
     <aside className="sidebar">
       <div className="sidebar-section">
         <label className="field">
-          Relação
+          Relation
           <input
             key={`rel-name-${relation.id}`}
             defaultValue={relation.name}
@@ -72,7 +72,7 @@ export default function RelationEditor() {
         </label>
 
         <label className="field">
-          Cardinalidade
+          Cardinality
           <select
             value={relation.kind}
             onChange={(e) =>
@@ -88,15 +88,15 @@ export default function RelationEditor() {
         </label>
 
         <div className="muted">
-          Referenciada: <code>{srcTable?.name ?? "?"}</code> → FK em{" "}
+          Referenced: <code>{srcTable?.name ?? "?"}</code> → FK in{" "}
           <code>{destTable?.name ?? "?"}</code>
         </div>
       </div>
 
       <div className="sidebar-section">
         <div className="sidebar-header">
-          <h4>Campos da FK</h4>
-          <button onClick={addPair}>+ Campo</button>
+          <h4>FK columns</h4>
+          <button onClick={addPair}>+ Field</button>
         </div>
         <div className="columns-editor">
           {relation.fk_fields.map(([src, dest], index) => (
@@ -124,7 +124,7 @@ export default function RelationEditor() {
               </select>
               <button
                 className="tiny danger"
-                title="Remover campo"
+                title="Remove field"
                 onClick={() => removePair(index)}
               >
                 x
@@ -132,7 +132,7 @@ export default function RelationEditor() {
             </div>
           ))}
           {relation.fk_fields.length === 0 && (
-            <div className="muted">Nenhum campo mapeado.</div>
+            <div className="muted">No fields mapped.</div>
           )}
         </div>
       </div>
@@ -183,7 +183,7 @@ export default function RelationEditor() {
                 })
               }
             />
-            Gerar FK no SQL
+            Emit FK in SQL
           </label>
           <label>
             <input
@@ -193,7 +193,7 @@ export default function RelationEditor() {
                 commitRelation(relation.id, { invisible: e.target.checked })
               }
             />
-            Invisível
+            Invisible
           </label>
         </div>
         <button
@@ -208,7 +208,7 @@ export default function RelationEditor() {
             selectRelation(null);
           }}
         >
-          Excluir relação
+          Delete relation
         </button>
       </div>
     </aside>

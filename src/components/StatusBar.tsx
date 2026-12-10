@@ -10,11 +10,11 @@ export default function StatusBar({ summary, dirty }: Props) {
     <footer className="statusbar">
       <span className="status-mode">Design Mode</span>
       <span className="status-info">
-        {summary.tables} tabelas · {summary.columns} colunas ·{" "}
-        {summary.relations} relações · {summary.indices} índices
+        {summary.tables} tables · {summary.columns} columns ·{" "}
+        {summary.relations} relations · {summary.indices} indices
       </span>
       <span className={`status-dirty${dirty ? " on" : ""}`}>
-        {dirty ? "alterações não salvas" : "salvo"}
+        {dirty ? "unsaved changes" : "saved"}
       </span>
     </footer>
   );

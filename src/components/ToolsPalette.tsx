@@ -27,24 +27,24 @@ export default function ToolsPalette({
     <aside className="tools-palette" aria-label="Barra de ferramentas">
       <button
         className="tool-btn active"
-        title="Selecionar / mover (pointer)"
-        aria-label="Selecionar"
+        title="Select / move (pointer)"
+        aria-label="Select"
       >
         <MousePointer2 size={18} strokeWidth={1.75} />
       </button>
       <button
         className="tool-btn"
         onClick={onNewTable}
-        title="Nova tabela"
-        aria-label="Nova tabela"
+        title="New table"
+        aria-label="New table"
       >
         <Table2 size={18} strokeWidth={1.75} />
       </button>
       <button
         className="tool-btn"
         disabled
-        title="Relação: arraste da borda direita de uma tabela até outra"
-        aria-label="Relação"
+        title="Relation: drag from a table's right edge onto another"
+        aria-label="Relation"
       >
         <GitBranch size={18} strokeWidth={1.75} />
       </button>
@@ -54,24 +54,24 @@ export default function ToolsPalette({
       <button
         className="tool-btn"
         onClick={onNewRegion}
-        title="Nova região"
-        aria-label="Nova região"
+        title="New region"
+        aria-label="New region"
       >
         <SquareDashed size={18} strokeWidth={1.75} />
       </button>
       <button
         className="tool-btn"
         onClick={onNewNote}
-        title="Nova nota"
-        aria-label="Nova nota"
+        title="New note"
+        aria-label="New note"
       >
         <StickyNote size={18} strokeWidth={1.75} />
       </button>
       <button
         className="tool-btn"
         disabled
-        title="Imagem (não implementado)"
-        aria-label="Imagem"
+        title="Image (not implemented)"
+        aria-label="Image"
       >
         <ImageIcon size={18} strokeWidth={1.75} />
       </button>
@@ -82,8 +82,8 @@ export default function ToolsPalette({
         className="tool-btn danger"
         disabled={!canDelete}
         onClick={onDelete}
-        title="Excluir selecionado (Delete)"
-        aria-label="Excluir"
+        title="Delete selected (Delete)"
+        aria-label="Delete"
       >
         <Trash2 size={18} strokeWidth={1.75} />
       </button>

@@ -17,7 +17,7 @@ export default function ExportSqlDialog({ model, mode, onClose }: Props) {
       >
         <div className="modal-header">
           <span>Export SQL Script</span>
-          <button onClick={onClose}>Fechar</button>
+          <button onClick={onClose}>Close</button>
         </div>
         <div className="modal-body">
           <SqlPanel key={mode} model={model} initialMode={mode} />

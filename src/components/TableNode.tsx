@@ -49,7 +49,7 @@ export default function TableNode({ data, selected }: NodeProps) {
             </div>
           ))}
           {visibleColumns.length === 0 && (
-            <div className="table-node-empty">sem colunas</div>
+            <div className="table-node-empty">no columns</div>
           )}
         </div>
       )}

@@ -75,7 +75,7 @@ export default function SqlPanel({ model, initialMode }: Props) {
   async function handleCopy() {
     try {
       await copyText(sql);
-      setInfo("SQL copiado para a área de transferência.");
+      setInfo("SQL copied to clipboard.");
       setError(null);
     } catch (e) {
       setError(String(e));
@@ -86,7 +86,7 @@ export default function SqlPanel({ model, initialMode }: Props) {
     try {
       const path = await saveSqlDialog(sql);
       if (path) {
-        setInfo(`SQL salvo em ${path}`);
+        setInfo(`SQL saved to ${path}`);
         setError(null);
       }
     } catch (e) {
@@ -102,7 +102,7 @@ export default function SqlPanel({ model, initialMode }: Props) {
 
       <div className="sql-controls">
         <label>
-          Banco
+          Database
           <select
             value={dialect}
             onChange={(e) => {
@@ -125,7 +125,7 @@ export default function SqlPanel({ model, initialMode }: Props) {
         </label>
 
         <label>
-          Modo
+          Mode
           <select
             value={options.mode}
             onChange={(e) => update({ mode: e.target.value as ScriptMode })}
@@ -167,17 +167,17 @@ export default function SqlPanel({ model, initialMode }: Props) {
         })}
       </div>
 
-      {error && <div className="error">Erro: {error}</div>}
+      {error && <div className="error">Error: {error}</div>}
       {info && <div className="info">{info}</div>}
 
       <div className="sql-actions">
         <button onClick={handleCopy} disabled={!sql}>
-          Copiar SQL
+          Copy SQL
         </button>
         <button onClick={handleSave} disabled={!sql}>
-          Salvar .sql
+          Save .sql
         </button>
-        <span className="sql-size">{sql.length} caracteres</span>
+        <span className="sql-size">{sql.length} characters</span>
       </div>
 
       <pre className="sql-preview">{sql}</pre>

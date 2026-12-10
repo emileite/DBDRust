@@ -26,7 +26,7 @@ export default function RegionEditor() {
   if (!region) {
     return (
       <aside className="sidebar">
-        <div className="sidebar-empty">Selecione uma região no canvas.</div>
+        <div className="sidebar-empty">Select a region on the canvas.</div>
       </aside>
     );
   }
@@ -35,7 +35,7 @@ export default function RegionEditor() {
     <aside className="sidebar">
       <div className="sidebar-section">
         <label className="field">
-          Região
+          Region
           <input
             key={`region-name-${region.id}`}
             defaultValue={region.name}
@@ -44,7 +44,7 @@ export default function RegionEditor() {
         </label>
 
         <label className="field">
-          Cor
+          Color
           <select
             value={region.color}
             onChange={(e) =>
@@ -53,7 +53,7 @@ export default function RegionEditor() {
           >
             {REGION_COLORS.map((_, i) => (
               <option key={i} value={i + 1}>
-                Cor {i + 1}
+                Color {i + 1}
               </option>
             ))}
           </select>
@@ -61,7 +61,7 @@ export default function RegionEditor() {
 
         <div className="image-size-row">
           <label className="field">
-            Largura
+            Width
             <input
               type="number"
               key={`region-w-${region.id}`}
@@ -72,7 +72,7 @@ export default function RegionEditor() {
             />
           </label>
           <label className="field">
-            Altura
+            Height
             <input
               type="number"
               key={`region-h-${region.id}`}
@@ -111,12 +111,12 @@ export default function RegionEditor() {
                 })
               }
             />
-            Aplicar Table Type às tabelas da região
+            Apply Table Type to tables in region
           </label>
         </div>
 
         <label className="field">
-          Comentários
+          Comments
           <textarea
             key={`region-comments-${region.id}`}
             rows={3}
@@ -140,7 +140,7 @@ export default function RegionEditor() {
             selectRegion(null);
           }}
         >
-          Excluir região
+          Delete region
         </button>
       </div>
     </aside>

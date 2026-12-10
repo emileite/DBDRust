@@ -24,14 +24,14 @@ export default function ModelPalette({
             key={table.id}
             className={`palette-row${table.id === selectedTableId ? " selected" : ""}`}
             onClick={() => onSelectTable(table.id)}
-            title={`${table.columns.length} colunas`}
+            title={`${table.columns.length} columns`}
           >
             <span className="palette-row-name">{table.name}</span>
             <span className="palette-row-count">{table.columns.length}</span>
           </button>
         ))}
         {model.tables.length === 0 && (
-          <div className="muted">Sem tabelas.</div>
+          <div className="muted">No tables.</div>
         )}
       </div>
     </aside>

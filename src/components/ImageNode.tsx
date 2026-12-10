@@ -21,7 +21,7 @@ export default function ImageNode({ data, selected }: NodeProps) {
           }}
         />
       ) : (
-        <div className="image-node-empty">{image.name || "imagem"}</div>
+        <div className="image-node-empty">{image.name || "image"}</div>
       )}
     </div>
   );

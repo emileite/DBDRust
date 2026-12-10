@@ -22,7 +22,7 @@ export default function ImageEditor() {
   if (!image) {
     return (
       <aside className="sidebar">
-        <div className="sidebar-empty">Selecione uma imagem no canvas.</div>
+        <div className="sidebar-empty">Select an image on the canvas.</div>
       </aside>
     );
   }
@@ -33,7 +33,7 @@ export default function ImageEditor() {
     <aside className="sidebar">
       <div className="sidebar-section">
         <label className="field">
-          Imagem
+          Image
           <input
             key={`img-name-${image.id}`}
             defaultValue={image.name}
@@ -42,12 +42,12 @@ export default function ImageEditor() {
         </label>
 
         <div className="image-preview">
-          {src ? <img src={src} alt={image.name} /> : <span>sem dados</span>}
+          {src ? <img src={src} alt={image.name} /> : <span>no data</span>}
         </div>
 
         <div className="image-size-row">
           <label className="field">
-            Largura
+            Width
             <input
               type="number"
               key={`img-w-${image.id}`}
@@ -58,7 +58,7 @@ export default function ImageEditor() {
             />
           </label>
           <label className="field">
-            Altura
+            Height
             <input
               type="number"
               key={`img-h-${image.id}`}
@@ -79,7 +79,7 @@ export default function ImageEditor() {
                 commitImage(image.id, { stretch: e.target.checked })
               }
             />
-            Esticar
+            Stretch
           </label>
         </div>
 
@@ -96,7 +96,7 @@ export default function ImageEditor() {
             selectImage(null);
           }}
         >
-          Excluir imagem
+          Delete image
         </button>
       </div>
     </aside>

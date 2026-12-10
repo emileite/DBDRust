@@ -98,6 +98,7 @@ Referências adicionais no original: `test-base/oracle_exported.txt`,
 - Banco-alvo padrão: **MySQL/MariaDB**. FireBird foi removido do escopo do MVP.
 - Não adicione dependências de GUI ao `dbd-core`.
 - Ícones da UI usam **lucide-react** (`lucide-react`); não adicione outra biblioteca de ícones.
+- Textos da interface do aplicativo em **inglês (en-US)**; a documentação pode ficar em português.
 - Sem segredos no repositório. Sem `console.log`/`dbg!` esquecidos.
 - Só adicione comentários de código onde o comportamento não for óbvio (ex.: regras de SQL
   herdadas do original).
