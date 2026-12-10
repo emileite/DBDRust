@@ -1,0 +1,140 @@
+import { create } from "zustand";
+import type { LoadedModel, Model } from "../types/model";
+
+export type ColumnLevel = "entity" | "pk" | "attribute" | "physical";
+
+export interface DisplayOptions {
+  columnLevel: ColumnLevel;
+  showIndices: boolean;
+  showRelationNames: boolean;
+}
+
+export const defaultDisplay: DisplayOptions = {
+  columnLevel: "physical",
+  showIndices: false,
+  showRelationNames: true,
+};
+
+interface Selection {
+  selectedTableId: number | null;
+  selectedRelationId: number | null;
+  selectedNoteId: number | null;
+  selectedImageId: number | null;
+  selectedRegionId: number | null;
+}
+
+interface ModelState extends Selection {
+  loaded: LoadedModel | null;
+  dirty: boolean;
+  error: string | null;
+  past: Model[];
+  future: Model[];
+  display: DisplayOptions;
+  setLoaded: (loaded: LoadedModel) => void;
+  updateModel: (model: Model) => void;
+  undo: () => void;
+  redo: () => void;
+  markSaved: (xml: string) => void;
+  updateDisplay: (patch: Partial<DisplayOptions>) => void;
+  selectTable: (id: number | null) => void;
+  selectRelation: (id: number | null) => void;
+  selectNote: (id: number | null) => void;
+  selectImage: (id: number | null) => void;
+  selectRegion: (id: number | null) => void;
+  setError: (error: string | null) => void;
+  clear: () => void;
+}
+
+const HISTORY_LIMIT = 100;
+
+const noSelection: Selection = {
+  selectedTableId: null,
+  selectedRelationId: null,
+  selectedNoteId: null,
+  selectedImageId: null,
+  selectedRegionId: null,
+};
+
+export const useModelStore = create<ModelState>((set) => ({
+  loaded: null,
+  dirty: false,
+  error: null,
+  past: [],
+  future: [],
+  display: defaultDisplay,
+  ...noSelection,
+  setLoaded: (loaded) =>
+    set({
+      loaded,
+      dirty: false,
+      error: null,
+      past: [],
+      future: [],
+      ...noSelection,
+    }),
+  updateModel: (model) =>
+    set((state) => {
+      if (!state.loaded) return {};
+      const past = [...state.past, state.loaded.model].slice(-HISTORY_LIMIT);
+      return {
+        loaded: { ...state.loaded, model },
+        past,
+        future: [],
+        dirty: true,
+        error: null,
+      };
+    }),
+  undo: () =>
+    set((state) => {
+      if (!state.loaded || state.past.length === 0) return {};
+      const previous = state.past[state.past.length - 1];
+      const past = state.past.slice(0, -1);
+      return {
+        loaded: { ...state.loaded, model: previous },
+        past,
+        future: [state.loaded.model, ...state.future],
+        dirty: past.length > 0,
+        error: null,
+      };
+    }),
+  redo: () =>
+    set((state) => {
+      if (!state.loaded || state.future.length === 0) return {};
+      const next = state.future[0];
+      return {
+        loaded: { ...state.loaded, model: next },
+        past: [...state.past, state.loaded.model].slice(-HISTORY_LIMIT),
+        future: state.future.slice(1),
+        dirty: true,
+        error: null,
+      };
+    }),
+  markSaved: (xml) =>
+    set((state) =>
+      state.loaded
+        ? {
+            loaded: { ...state.loaded, xml },
+            dirty: false,
+            past: [],
+            future: [],
+          }
+        : {},
+    ),
+  updateDisplay: (patch) =>
+    set((state) => ({ display: { ...state.display, ...patch } })),
+  selectTable: (id) => set({ ...noSelection, selectedTableId: id }),
+  selectRelation: (id) => set({ ...noSelection, selectedRelationId: id }),
+  selectNote: (id) => set({ ...noSelection, selectedNoteId: id }),
+  selectImage: (id) => set({ ...noSelection, selectedImageId: id }),
+  selectRegion: (id) => set({ ...noSelection, selectedRegionId: id }),
+  setError: (error) => set({ error }),
+  clear: () =>
+    set({
+      loaded: null,
+      dirty: false,
+      error: null,
+      past: [],
+      future: [],
+      ...noSelection,
+    }),
+}));

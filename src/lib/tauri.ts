@@ -1,0 +1,85 @@
+import { invoke } from "@tauri-apps/api/core";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { writeText } from "@tauri-apps/plugin-clipboard-manager";
+import type { LoadedModel, Model } from "../types/model";
+import type { ExportOptions } from "../types/export";
+
+/** Opens the native file picker and loads a DBDesigner XML model. */
+export async function openModelDialog(): Promise<LoadedModel | null> {
+  const selected = await open({
+    multiple: false,
+    directory: false,
+    filters: [{ name: "DBDesigner model", extensions: ["xml"] }],
+  });
+
+  if (selected === null || Array.isArray(selected)) {
+    return null;
+  }
+
+  return invoke<LoadedModel>("load_model", { path: selected });
+}
+
+/** Loads a model from an explicit path (useful for tests / recent files). */
+export function loadModel(path: string): Promise<LoadedModel> {
+  return invoke<LoadedModel>("load_model", { path });
+}
+
+/**
+ * Saves the DBDesigner XML. When `model` is provided (canvas edits), only the
+ * tables/relations are rewritten; the rest of the document is preserved.
+ * Returns the serialized XML that was written.
+ */
+export function saveModelXml(
+  path: string,
+  xml: string,
+  model: Model | null,
+): Promise<string> {
+  return invoke<string>("save_model", { path, xml, model });
+}
+
+export interface SavedModel {
+  path: string;
+  xml: string;
+}
+
+/** Opens a native save dialog and writes the model. */
+export async function saveModelDialog(
+  xml: string,
+  model: Model | null,
+): Promise<SavedModel | null> {
+  const path = await save({
+    filters: [{ name: "DBDesigner model", extensions: ["xml"] }],
+    defaultPath: "model.xml",
+  });
+  if (!path) {
+    return null;
+  }
+  const savedXml = await saveModelXml(path, xml, model);
+  return { path, xml: savedXml };
+}
+
+/** Generates the SQL script on the Rust side. */
+export function generateSql(
+  model: Model,
+  options: ExportOptions,
+): Promise<string> {
+  return invoke<string>("generate_sql", { model, options });
+}
+
+/** Copies text to the system clipboard. */
+export async function copyText(text: string): Promise<void> {
+  await writeText(text);
+}
+
+/** Opens a save dialog and writes the given SQL text to a file. */
+export async function saveSqlDialog(sql: string): Promise<string | null> {
+  const path = await save({
+    filters: [{ name: "SQL script", extensions: ["sql"] }],
+    defaultPath: "model.sql",
+  });
+  if (!path) {
+    return null;
+  }
+  await invoke<void>("save_text", { path, contents: sql });
+  return path;
+}

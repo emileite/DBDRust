@@ -1,0 +1,580 @@
+import type {
+  Column,
+  Index,
+  Model,
+  ModelImage,
+  ModelSummary,
+  Note,
+  Region,
+  Relation,
+  Table,
+} from "../types/model";
+
+function clone(model: Model): Model {
+  return structuredClone(model);
+}
+
+export function nextId(model: Model): number {
+  let max = 0;
+  for (const t of model.tables) {
+    max = Math.max(max, t.id);
+    for (const c of t.columns) max = Math.max(max, c.id);
+    for (const i of t.indices) max = Math.max(max, i.id);
+  }
+  for (const r of model.relations) max = Math.max(max, r.id);
+  for (const d of model.datatypes) max = Math.max(max, d.id);
+  for (const n of model.notes ?? []) max = Math.max(max, n.id);
+  for (const i of model.images ?? []) max = Math.max(max, i.id);
+  for (const r of model.regions ?? []) max = Math.max(max, r.id);
+  return max + 1;
+}
+
+function integerDatatypeId(model: Model): number {
+  const preferred = ["INTEGER", "INT", "BIGINT", "MEDIUMINT", "SMALLINT"];
+  for (const name of preferred) {
+    const dt = model.datatypes.find(
+      (d) => (d.physical_type_name || d.type_name).toUpperCase() === name,
+    );
+    if (dt) return dt.id;
+  }
+  return model.datatypes[0]?.id ?? 0;
+}
+
+function uniqueTableName(model: Model): string {
+  const used = new Set(model.tables.map((t) => t.name.toLowerCase()));
+  let n = 1;
+  while (used.has(`table_${n}`)) n += 1;
+  return `Table_${n}`;
+}
+
+/** Rebuilds the PRIMARY index from the columns flagged as primary keys. */
+function syncPrimaryIndex(table: Table, allocId: () => number): void {
+  const pkIds = table.columns.filter((c) => c.primary_key).map((c) => c.id);
+  const existing = table.indices.find((i) => i.kind === 0);
+
+  if (pkIds.length === 0) {
+    table.indices = table.indices.filter((i) => i.kind !== 0);
+    return;
+  }
+
+  const columns = pkIds.map((id) => ({ id_column: id, length_param: 0 }));
+  if (existing) {
+    existing.columns = columns;
+    existing.name = "PRIMARY";
+  } else {
+    table.indices.push({
+      id: allocId(),
+      name: "PRIMARY",
+      kind: 0,
+      fk_ref_def_obj_id: -1,
+      columns,
+    });
+  }
+}
+
+export function createTable(model: Model, x = 80, y = 80): Model {
+  const next = clone(model);
+  const base = nextId(next);
+  const tableId = base;
+  const columnId = base + 1;
+  const indexId = base + 2;
+  const datatype = integerDatatypeId(next);
+
+  const column: Column = {
+    id: columnId,
+    name: "id",
+    pos: 0,
+    id_datatype: datatype,
+    datatype_params: "",
+    width: -1,
+    prec: -1,
+    primary_key: true,
+    not_null: true,
+    auto_inc: true,
+    is_foreign_key: false,
+    default_value: "",
+    comments: "",
+    option_selected: [],
+  };
+
+  const table: Table = {
+    id: tableId,
+    name: uniqueTableName(next),
+    x,
+    y,
+    table_type: 0,
+    temporary: false,
+    comments: "",
+    standard_inserts: "",
+    is_linked_object: false,
+    columns: [column],
+    indices: [
+      {
+        id: indexId,
+        name: "PRIMARY",
+        kind: 0,
+        fk_ref_def_obj_id: -1,
+        columns: [{ id_column: columnId, length_param: 0 }],
+      },
+    ],
+  };
+
+  next.tables.push(table);
+  return next;
+}
+
+export function updateTable(
+  model: Model,
+  tableId: number,
+  patch: Partial<
+    Pick<
+      Table,
+      "name" | "comments" | "temporary" | "table_type" | "standard_inserts"
+    >
+  >,
+): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  if (table) Object.assign(table, patch);
+  return next;
+}
+
+export function setTablePosition(
+  model: Model,
+  tableId: number,
+  x: number,
+  y: number,
+): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  if (table) {
+    table.x = x;
+    table.y = y;
+  }
+  return next;
+}
+
+export function deleteTable(model: Model, tableId: number): Model {
+  const next = clone(model);
+  next.tables = next.tables.filter((t) => t.id !== tableId);
+  next.relations = next.relations.filter(
+    (r) => r.src_table !== tableId && r.dest_table !== tableId,
+  );
+  return next;
+}
+
+export function addColumn(model: Model, tableId: number): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  if (!table) return model;
+
+  const columnId = nextId(next);
+  const used = new Set(table.columns.map((c) => c.name.toLowerCase()));
+  let n = 1;
+  while (used.has(`column_${n}`)) n += 1;
+
+  table.columns.push({
+    id: columnId,
+    name: `column_${n}`,
+    pos: table.columns.length,
+    id_datatype: integerDatatypeId(next),
+    datatype_params: "",
+    width: -1,
+    prec: -1,
+    primary_key: false,
+    not_null: false,
+    auto_inc: false,
+    is_foreign_key: false,
+    default_value: "",
+    comments: "",
+    option_selected: [],
+  });
+  syncPrimaryIndex(table, () => nextId(next));
+  return next;
+}
+
+export function updateColumn(
+  model: Model,
+  tableId: number,
+  columnId: number,
+  patch: Partial<Column>,
+): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  const column = table?.columns.find((c) => c.id === columnId);
+  if (!table || !column) return model;
+
+  Object.assign(column, patch);
+  syncPrimaryIndex(table, () => nextId(next));
+  return next;
+}
+
+export function deleteColumn(
+  model: Model,
+  tableId: number,
+  columnId: number,
+): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  if (!table) return model;
+
+  table.columns = table.columns.filter((c) => c.id !== columnId);
+  table.indices.forEach((idx) => {
+    idx.columns = idx.columns.filter((ic) => ic.id_column !== columnId);
+  });
+  table.indices = table.indices.filter((idx) => idx.columns.length > 0);
+  syncPrimaryIndex(table, () => nextId(next));
+  return next;
+}
+
+/** Recomputes counts from the live model, keeping note/image totals from load. */
+export function summaryFromModel(model: Model, base: ModelSummary): ModelSummary {
+  return {
+    ...base,
+    tables: model.tables.length,
+    columns: model.tables.reduce((n, t) => n + t.columns.length, 0),
+    relations: model.relations.length,
+    indices: model.tables.reduce((n, t) => n + t.indices.length, 0),
+    notes: model.notes.length,
+    images: model.images.length,
+    datatypes: model.datatypes.length,
+  };
+}
+
+// ---- Relações ----
+
+export function createRelation(
+  model: Model,
+  srcTableId: number,
+  destTableId: number,
+): Model {
+  const next = clone(model);
+  const src = next.tables.find((t) => t.id === srcTableId);
+  const dest = next.tables.find((t) => t.id === destTableId);
+  if (!src || !dest) return model;
+
+  const srcColumn = src.columns.find((c) => c.primary_key) ?? src.columns[0];
+  if (!srcColumn) return model;
+
+  let destColumn = dest.columns.find(
+    (c) => c.name.toLowerCase() === srcColumn.name.toLowerCase(),
+  );
+  if (!destColumn) {
+    const columnId = nextId(next);
+    destColumn = {
+      ...structuredClone(srcColumn),
+      id: columnId,
+      pos: dest.columns.length,
+      primary_key: false,
+      auto_inc: false,
+      is_foreign_key: true,
+      default_value: "",
+      comments: "",
+    };
+    dest.columns.push(destColumn);
+  } else {
+    destColumn.is_foreign_key = true;
+  }
+
+  const relationId = nextId(next);
+  const used = new Set(next.relations.map((r) => r.name.toLowerCase()));
+  let n = 1;
+  while (used.has(`rel_${n}`)) n += 1;
+
+  next.relations.push({
+    id: relationId,
+    name: `Rel_${n}`,
+    kind: 1,
+    src_table: srcTableId,
+    dest_table: destTableId,
+    fk_fields: [[srcColumn.name, destColumn.name] as [string, string]],
+    create_ref_def: true,
+    matching: 0,
+    on_delete: 3,
+    on_update: 3,
+    invisible: false,
+  });
+
+  return next;
+}
+
+export function updateRelation(
+  model: Model,
+  relationId: number,
+  patch: Partial<Relation>,
+): Model {
+  const next = clone(model);
+  const relation = next.relations.find((r) => r.id === relationId);
+  if (relation) Object.assign(relation, patch);
+  return next;
+}
+
+export function deleteRelation(model: Model, relationId: number): Model {
+  const next = clone(model);
+  next.relations = next.relations.filter((r) => r.id !== relationId);
+  return next;
+}
+
+// ---- Índices ----
+
+export function addIndex(model: Model, tableId: number): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  if (!table) return model;
+
+  const used = new Set(table.indices.map((i) => i.name.toLowerCase()));
+  let n = 1;
+  while (used.has(`index_${n}`)) n += 1;
+
+  const column = table.columns.find((c) => !c.primary_key) ?? table.columns[0];
+  table.indices.push({
+    id: nextId(next),
+    name: `Index_${n}`,
+    kind: 1,
+    fk_ref_def_obj_id: -1,
+    columns: column ? [{ id_column: column.id, length_param: 0 }] : [],
+  });
+  return next;
+}
+
+export function updateIndex(
+  model: Model,
+  tableId: number,
+  indexId: number,
+  patch: Partial<Pick<Index, "name" | "kind">>,
+): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  const index = table?.indices.find((i) => i.id === indexId);
+  if (!index) return model;
+  Object.assign(index, patch);
+  return next;
+}
+
+export function deleteIndex(
+  model: Model,
+  tableId: number,
+  indexId: number,
+): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  if (!table) return model;
+  table.indices = table.indices.filter(
+    (i) => i.id !== indexId || i.kind === 0,
+  );
+  return next;
+}
+
+export function toggleIndexColumn(
+  model: Model,
+  tableId: number,
+  indexId: number,
+  columnId: number,
+  enabled: boolean,
+): Model {
+  const next = clone(model);
+  const table = next.tables.find((t) => t.id === tableId);
+  const index = table?.indices.find((i) => i.id === indexId);
+  if (!index) return model;
+
+  const present = index.columns.some((c) => c.id_column === columnId);
+  if (enabled && !present) {
+    index.columns.push({ id_column: columnId, length_param: 0 });
+  } else if (!enabled) {
+    index.columns = index.columns.filter((c) => c.id_column !== columnId);
+  }
+  return next;
+}
+
+export const RELATION_KINDS: { value: number; label: string }[] = [
+  { value: 0, label: "1:1" },
+  { value: 1, label: "1:n" },
+  { value: 2, label: "1:n (não-identificadora)" },
+  { value: 3, label: "n:m" },
+  { value: 4, label: "1:1 (subtipo)" },
+  { value: 5, label: "1:1 (não-identificadora)" },
+];
+
+export const REF_ACTIONS: { value: number; label: string }[] = [
+  { value: 0, label: "RESTRICT" },
+  { value: 1, label: "CASCADE" },
+  { value: 2, label: "SET NULL" },
+  { value: 3, label: "NO ACTION" },
+  { value: 4, label: "SET DEFAULT" },
+];
+
+export const INDEX_KINDS: { value: number; label: string }[] = [
+  { value: 1, label: "INDEX" },
+  { value: 2, label: "UNIQUE" },
+  { value: 3, label: "FULLTEXT" },
+];
+
+// ---- Notas ----
+
+export function createNote(model: Model, x = 80, y = 80): Model {
+  const next = clone(model);
+  const used = new Set(next.notes.map((n) => n.name.toLowerCase()));
+  let n = 1;
+  while (used.has(`note_${n}`)) n += 1;
+  next.notes.push({
+    id: nextId(next),
+    name: `Note_${n}`,
+    x,
+    y,
+    text: "Nota",
+  });
+  return next;
+}
+
+export function updateNote(
+  model: Model,
+  noteId: number,
+  patch: Partial<Pick<Note, "name" | "text">>,
+): Model {
+  const next = clone(model);
+  const note = next.notes.find((n) => n.id === noteId);
+  if (note) Object.assign(note, patch);
+  return next;
+}
+
+export function setNotePosition(
+  model: Model,
+  noteId: number,
+  x: number,
+  y: number,
+): Model {
+  const next = clone(model);
+  const note = next.notes.find((n) => n.id === noteId);
+  if (note) {
+    note.x = x;
+    note.y = y;
+  }
+  return next;
+}
+
+export function deleteNote(model: Model, noteId: number): Model {
+  const next = clone(model);
+  next.notes = next.notes.filter((n) => n.id !== noteId);
+  return next;
+}
+
+// ---- Imagens ----
+
+export function updateImage(
+  model: Model,
+  imageId: number,
+  patch: Partial<
+    Pick<ModelImage, "name" | "width" | "height" | "stretch">
+  >,
+): Model {
+  const next = clone(model);
+  const image = next.images.find((i) => i.id === imageId);
+  if (image) Object.assign(image, patch);
+  return next;
+}
+
+export function setImagePosition(
+  model: Model,
+  imageId: number,
+  x: number,
+  y: number,
+): Model {
+  const next = clone(model);
+  const image = next.images.find((i) => i.id === imageId);
+  if (image) {
+    image.x = x;
+    image.y = y;
+  }
+  return next;
+}
+
+export function deleteImage(model: Model, imageId: number): Model {
+  const next = clone(model);
+  next.images = next.images.filter((i) => i.id !== imageId);
+  return next;
+}
+
+// ---- Regiões ----
+
+export const REGION_COLORS = [
+  "#fecaca",
+  "#fde68a",
+  "#bbf7d0",
+  "#bfdbfe",
+  "#e9d5ff",
+  "#fbcfe8",
+  "#fed7aa",
+  "#a7f3d0",
+];
+
+export function regionColor(color: number): string {
+  const index = (Math.max(1, color) - 1) % REGION_COLORS.length;
+  return REGION_COLORS[index];
+}
+
+export function createRegion(model: Model, x = 60, y = 60): Model {
+  const next = clone(model);
+  const used = new Set(next.regions.map((r) => r.name.toLowerCase()));
+  let n = 1;
+  while (used.has(`region_${n}`)) n += 1;
+  next.regions.push({
+    id: nextId(next),
+    name: `Region_${n}`,
+    x,
+    y,
+    width: 320,
+    height: 220,
+    color: 1,
+    table_prefix: 0,
+    table_type: 0,
+    overwrite_table_prefix: false,
+    overwrite_table_type: false,
+    comments: "",
+  });
+  return next;
+}
+
+export function updateRegion(
+  model: Model,
+  regionId: number,
+  patch: Partial<
+    Pick<
+      Region,
+      | "name"
+      | "color"
+      | "width"
+      | "height"
+      | "comments"
+      | "table_type"
+      | "table_prefix"
+      | "overwrite_table_prefix"
+      | "overwrite_table_type"
+    >
+  >,
+): Model {
+  const next = clone(model);
+  const region = next.regions.find((r) => r.id === regionId);
+  if (region) Object.assign(region, patch);
+  return next;
+}
+
+export function setRegionPosition(
+  model: Model,
+  regionId: number,
+  x: number,
+  y: number,
+): Model {
+  const next = clone(model);
+  const region = next.regions.find((r) => r.id === regionId);
+  if (region) {
+    region.x = x;
+    region.y = y;
+  }
+  return next;
+}
+
+export function deleteRegion(model: Model, regionId: number): Model {
+  const next = clone(model);
+  next.regions = next.regions.filter((r) => r.id !== regionId);
+  return next;
+}
