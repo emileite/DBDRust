@@ -88,7 +88,7 @@ serializá-lo de volta sem perda.
 - **Desfazer/Refazer** (histórico) e atalhos: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`,
   `Delete` (exclui tabela/relação/nota/imagem selecionada).
 - **Notas, imagens e regiões** no canvas: render, mover, editar (texto/tamanho/cor/comentário),
-  excluir e persistir no XML. *(Adicionar/substituir imagem por arquivo ainda não implementado.)*
+  adicionar/substituir imagem por arquivo, excluir e persistir no XML.
 - O SQL é regenerado a cada alteração.
 
 > **Persistência:** *Salvar modelo* grava as edições — o backend regrava as seções `TABLES`,

@@ -580,3 +580,59 @@ export function deleteRegion(model: Model, regionId: number): Model {
   next.regions = next.regions.filter((r) => r.id !== regionId);
   return next;
 }
+
+export interface ImageData {
+  name: string;
+  format: string;
+  hex: string;
+  width: number;
+  height: number;
+}
+
+export function createImage(
+  model: Model,
+  data: ImageData,
+  x = 120,
+  y = 120,
+): Model {
+  const next = clone(model);
+  const used = new Set(next.images.map((i) => i.name.toLowerCase()));
+  const base = (data.name.trim() || "image").replace(/\s+/g, "_");
+  let name = base;
+  let n = 1;
+  while (used.has(name.toLowerCase())) {
+    n += 1;
+    name = `${base}_${n}`;
+  }
+  next.images.push({
+    id: nextId(next),
+    name,
+    x,
+    y,
+    width: data.width,
+    height: data.height,
+    img_width: data.width,
+    img_height: data.height,
+    stretch: true,
+    img_format: data.format,
+    img_data: data.hex,
+  });
+  return next;
+}
+
+export function replaceImageData(
+  model: Model,
+  imageId: number,
+  data: ImageData,
+): Model {
+  const next = clone(model);
+  const image = next.images.find((i) => i.id === imageId);
+  if (!image) return model;
+  image.img_data = data.hex;
+  image.img_format = data.format;
+  image.img_width = data.width;
+  image.img_height = data.height;
+  image.width = data.width;
+  image.height = data.height;
+  return next;
+}

@@ -1,6 +1,6 @@
 import { useModelStore } from "../state/useModelStore";
-import { deleteImage, updateImage } from "../lib/modelOps";
-import { hexToDataUrl } from "../lib/images";
+import { deleteImage, replaceImageData, updateImage } from "../lib/modelOps";
+import { hexToDataUrl, pickImage } from "../lib/images";
 
 function commitImage(
   imageId: number,
@@ -29,6 +29,18 @@ export default function ImageEditor() {
 
   const src = hexToDataUrl(image.img_format, image.img_data);
 
+  async function handleReplace() {
+    try {
+      const picked = await pickImage();
+      if (!picked) return;
+      const state = useModelStore.getState();
+      if (!state.loaded) return;
+      state.updateModel(replaceImageData(state.loaded.model, image!.id, picked));
+    } catch (e) {
+      useModelStore.getState().setError(String(e));
+    }
+  }
+
   return (
     <aside className="sidebar">
       <div className="sidebar-section">
@@ -44,6 +56,10 @@ export default function ImageEditor() {
         <div className="image-preview">
           {src ? <img src={src} alt={image.name} /> : <span>no data</span>}
         </div>
+
+        <button style={{ marginBottom: 10 }} onClick={handleReplace}>
+          Replace image...
+        </button>
 
         <div className="image-size-row">
           <label className="field">

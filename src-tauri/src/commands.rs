@@ -52,3 +52,15 @@ pub fn generate_sql(model: Model, options: ExportOptions) -> Result<String, Stri
 pub fn save_text(path: String, contents: String) -> Result<(), String> {
     std::fs::write(&path, contents).map_err(|e| format!("write {path}: {e}"))
 }
+
+/// Reads a file and returns its bytes as a lowercase hex string (used for images).
+#[tauri::command]
+pub fn read_file_hex(path: String) -> Result<String, String> {
+    use std::fmt::Write as _;
+    let bytes = std::fs::read(&path).map_err(|e| format!("read {path}: {e}"))?;
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        let _ = write!(out, "{byte:02x}");
+    }
+    Ok(out)
+}

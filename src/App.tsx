@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useModelStore, type ColumnLevel } from "./state/useModelStore";
 import { openModelDialog, saveModelDialog } from "./lib/tauri";
 import {
+  createImage,
   createNote,
   createRegion,
   createTable,
@@ -13,6 +14,7 @@ import {
   summaryFromModel,
 } from "./lib/modelOps";
 import type { ScriptMode } from "./types/export";
+import { pickImage } from "./lib/images";
 import MenuBar, { type Menu } from "./components/MenuBar";
 import ToolsPalette from "./components/ToolsPalette";
 import ModelPalette from "./components/ModelPalette";
@@ -145,6 +147,20 @@ export default function App() {
     );
     state.updateModel(next);
     state.selectNote(next.notes[next.notes.length - 1].id);
+  }
+
+  async function handleAddImage() {
+    try {
+      const picked = await pickImage();
+      if (!picked) return;
+      const state = useModelStore.getState();
+      if (!state.loaded) return;
+      const next = createImage(state.loaded.model, picked, 160, 160);
+      state.updateModel(next);
+      state.selectImage(next.images[next.images.length - 1].id);
+    } catch (e) {
+      setError(String(e));
+    }
   }
 
   function deleteSelected() {
@@ -477,6 +493,7 @@ export default function App() {
                 onNewTable={handleAddTable}
                 onNewRegion={handleAddRegion}
                 onNewNote={handleAddNote}
+                onNewImage={handleAddImage}
                 onDelete={deleteSelected}
               />
             )}

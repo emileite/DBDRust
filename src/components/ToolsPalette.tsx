@@ -13,6 +13,7 @@ interface Props {
   onNewTable: () => void;
   onNewRegion: () => void;
   onNewNote: () => void;
+  onNewImage: () => void;
   onDelete: () => void;
 }
 
@@ -21,6 +22,7 @@ export default function ToolsPalette({
   onNewTable,
   onNewRegion,
   onNewNote,
+  onNewImage,
   onDelete,
 }: Props) {
   return (
@@ -69,9 +71,9 @@ export default function ToolsPalette({
       </button>
       <button
         className="tool-btn"
-        disabled
-        title="Image (not implemented)"
-        aria-label="Image"
+        onClick={onNewImage}
+        title="Add image from file"
+        aria-label="Add image"
       >
         <ImageIcon size={18} strokeWidth={1.75} />
       </button>

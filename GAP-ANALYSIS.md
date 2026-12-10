@@ -86,7 +86,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Empacotamento | OK | `.deb`, `.rpm`, `.AppImage` |
 | Opções de exibição | Parcial | níveis Entity/PK/Atributo/Físico, mostrar índices e nomes de relação (OK); falta notação EER/Traditional e grelha de páginas |
 | Mostrar índices/nomes de relações no canvas | OK | toggles no canvas |
-| Notas / Imagens no canvas | OK | render, mover, editar (texto/tamanho), excluir e persistir; falta adicionar/substituir imagem por arquivo |
+| Notas / Imagens no canvas | OK | render, mover, editar, adicionar/substituir imagem por arquivo, excluir e persistir |
 | Regiões no canvas | OK | render/mover/editar/excluir/persistir; overwrite de TableType/Prefix aplicado na geração SQL |
 | Standard Inserts / Table Type | OK | editor + opção de SQL (parse/serialize/export) |
 | Table Prefix / is n:m | OK | editor + prefixo aplicado no SQL (com override de região) |
@@ -100,7 +100,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
 
-Testes atuais: 19 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 21 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -108,8 +108,8 @@ Testes atuais: 19 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/
 ## 3. Lacunas priorizadas (sugestão de roadmap)
 
 ### P1 — completar o núcleo de modelagem
-1. **Notas, imagens e regiões no canvas** (feito: render/mover/editar/excluir/persistir).
-   Falta adicionar/substituir imagem por arquivo.
+1. **Notas, imagens e regiões no canvas** (feito: render/mover/editar/excluir/persistir,
+   inclusive adicionar/substituir imagem por arquivo).
 2. **Opções de exibição**: níveis de coluna e mostrar índices/nomes (feito); falta notação
    EER/Traditional e grelha de páginas.
 3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m e override de
