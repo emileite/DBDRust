@@ -37,6 +37,7 @@ export default function TableEditor() {
     (t) => t.id === selectedId,
   );
   const datatypes = loaded.model.datatypes;
+  const prefixes = loaded.model.table_prefixes ?? [];
 
   if (!table) {
     return (
@@ -92,6 +93,36 @@ export default function TableEditor() {
             <option value={5}>MERGE</option>
           </select>
         </label>
+
+        <label className="field">
+          Table Prefix (MySQL)
+          <select
+            value={table.table_prefix}
+            onChange={(e) =>
+              commitTable({ table_prefix: Number(e.target.value) })
+            }
+          >
+            <option value={0}>Default (no prefix)</option>
+            {prefixes.map((name, index) =>
+              index > 0 ? (
+                <option key={index} value={index}>
+                  {name}
+                </option>
+              ) : null,
+            )}
+          </select>
+        </label>
+
+        <div className="col-flags" style={{ marginBottom: 10 }}>
+          <label>
+            <input
+              type="checkbox"
+              checked={table.nm_table}
+              onChange={(e) => commitTable({ nm_table: e.target.checked })}
+            />
+            is n:m Table
+          </label>
+        </div>
 
         <label className="field">
           Standard Inserts

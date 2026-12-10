@@ -62,6 +62,8 @@ export interface Table {
   x: number;
   y: number;
   table_type: number;
+  table_prefix: number;
+  nm_table: boolean;
   temporary: boolean;
   comments: string;
   standard_inserts: string;
@@ -123,6 +125,7 @@ export interface Region {
 
 export interface Model {
   settings: GlobalSettings;
+  table_prefixes: string[];
   datatypes: Datatype[];
   tables: Table[];
   relations: Relation[];
