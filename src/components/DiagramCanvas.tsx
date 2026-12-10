@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import {
   Background,
+  BackgroundVariant,
   Controls,
   MarkerType,
   MiniMap,
@@ -60,6 +61,7 @@ export default function DiagramCanvas() {
   const multiSelection = useModelStore((s) => s.multiSelection);
   const setMultiSelection = useModelStore((s) => s.setMultiSelection);
   const toggleMultiSelection = useModelStore((s) => s.toggleMultiSelection);
+  const setViewport = useModelStore((s) => s.setViewport);
   const selectTable = useModelStore((s) => s.selectTable);
   const selectRelation = useModelStore((s) => s.selectRelation);
   const selectNote = useModelStore((s) => s.selectNote);
@@ -241,6 +243,13 @@ export default function DiagramCanvas() {
           setMultiSelection([]);
           selectRelation(id);
         }}
+        onInit={(instance) => {
+          setViewport({
+            zoomIn: () => instance.zoomIn({ duration: 150 }),
+            zoomOut: () => instance.zoomOut({ duration: 150 }),
+            fitView: () => instance.fitView({ padding: 0.2, duration: 200 }),
+          });
+        }}
         onConnect={handleConnect}
         onPaneClick={() => {
           setMultiSelection([]);
@@ -253,6 +262,15 @@ export default function DiagramCanvas() {
         proOptions={{ hideAttribution: true }}
       >
         <Background gap={18} />
+        {display.showPageGrid && (
+          <Background
+            id="page-grid"
+            variant={BackgroundVariant.Lines}
+            gap={[794, 1123]}
+            color="#d5deea"
+            lineWidth={1}
+          />
+        )}
         <Controls />
         <MiniMap pannable zoomable />
       </ReactFlow>

@@ -147,6 +147,6 @@ A cada conjunto de alterações:
 - **Backlog (ver `GAP-ANALYSIS.md`)**: P1 em andamento — feitos: opções de exibição
   (nível de coluna/índices/nomes), Standard Inserts + Table Type, undo/redo, atalhos,
   e notas/imagens/regiões no canvas (render/mover/editar/adicionar/substituir/excluir/persistir).
-  Faltam: notação EER/Traditional + grelha de páginas, paleta/editor de datatypes, ferramentas
+  Faltam: notação EER/Traditional, paleta/editor de datatypes, ferramentas de relação/move
   da toolbar. P2 (conexões/engenharia reversa/sync/Query mode) e P3 (plugins,
   PDF/impressão, multi-documentos, Oracle/SQL Server) ainda não iniciados.

@@ -1,11 +1,14 @@
 import {
   GitBranch,
   Image as ImageIcon,
+  Maximize,
   MousePointer2,
   SquareDashed,
   StickyNote,
   Table2,
   Trash2,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 
 interface Props {
@@ -15,6 +18,9 @@ interface Props {
   onNewNote: () => void;
   onNewImage: () => void;
   onDelete: () => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onFitView: () => void;
 }
 
 export default function ToolsPalette({
@@ -24,6 +30,9 @@ export default function ToolsPalette({
   onNewNote,
   onNewImage,
   onDelete,
+  onZoomIn,
+  onZoomOut,
+  onFitView,
 }: Props) {
   return (
     <aside className="tools-palette" aria-label="Barra de ferramentas">
@@ -88,6 +97,33 @@ export default function ToolsPalette({
         aria-label="Delete"
       >
         <Trash2 size={18} strokeWidth={1.75} />
+      </button>
+
+      <div className="tool-sep" />
+
+      <button
+        className="tool-btn"
+        onClick={onZoomIn}
+        title="Zoom in"
+        aria-label="Zoom in"
+      >
+        <ZoomIn size={18} strokeWidth={1.75} />
+      </button>
+      <button
+        className="tool-btn"
+        onClick={onZoomOut}
+        title="Zoom out"
+        aria-label="Zoom out"
+      >
+        <ZoomOut size={18} strokeWidth={1.75} />
+      </button>
+      <button
+        className="tool-btn"
+        onClick={onFitView}
+        title="Fit model to view"
+        aria-label="Fit to view"
+      >
+        <Maximize size={18} strokeWidth={1.75} />
       </button>
     </aside>
   );

@@ -100,6 +100,7 @@ export default function App() {
     future,
     display,
     multiSelection,
+    viewport,
     setLoaded,
     markSaved,
     undo,
@@ -607,7 +608,11 @@ export default function App() {
           enabled: !!loaded,
         },
         { separator: true },
-        { label: "Center Model", enabled: false },
+        {
+          label: "Center Model",
+          onClick: () => viewport?.fitView(),
+          enabled: !!loaded && viewport !== null,
+        },
       ],
     },
     {
@@ -652,7 +657,12 @@ export default function App() {
           onClick: () =>
             updateDisplay({ showRelationNames: !display.showRelationNames }),
         },
-        { label: "Display Page Grid", enabled: false },
+        {
+          label: "Display Page Grid",
+          checked: display.showPageGrid,
+          onClick: () =>
+            updateDisplay({ showPageGrid: !display.showPageGrid }),
+        },
       ],
     },
     {
@@ -761,6 +771,9 @@ export default function App() {
                 onNewNote={handleAddNote}
                 onNewImage={handleAddImage}
                 onDelete={deleteSelected}
+                onZoomIn={() => viewport?.zoomIn()}
+                onZoomOut={() => viewport?.zoomOut()}
+                onFitView={() => viewport?.fitView()}
               />
             )}
 

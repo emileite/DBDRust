@@ -7,12 +7,20 @@ export interface DisplayOptions {
   columnLevel: ColumnLevel;
   showIndices: boolean;
   showRelationNames: boolean;
+  showPageGrid: boolean;
+}
+
+export interface ViewportActions {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  fitView: () => void;
 }
 
 export const defaultDisplay: DisplayOptions = {
   columnLevel: "physical",
   showIndices: false,
   showRelationNames: true,
+  showPageGrid: false,
 };
 
 interface Selection {
@@ -31,6 +39,7 @@ interface ModelState extends Selection {
   future: Model[];
   display: DisplayOptions;
   multiSelection: string[];
+  viewport: ViewportActions | null;
   setLoaded: (loaded: LoadedModel) => void;
   updateModel: (model: Model) => void;
   undo: () => void;
@@ -39,6 +48,7 @@ interface ModelState extends Selection {
   updateDisplay: (patch: Partial<DisplayOptions>) => void;
   setMultiSelection: (ids: string[]) => void;
   toggleMultiSelection: (id: string) => void;
+  setViewport: (viewport: ViewportActions) => void;
   selectTable: (id: number | null) => void;
   selectRelation: (id: number | null) => void;
   selectNote: (id: number | null) => void;
@@ -66,6 +76,7 @@ export const useModelStore = create<ModelState>((set) => ({
   future: [],
   display: defaultDisplay,
   multiSelection: [],
+  viewport: null,
   ...noSelection,
   setLoaded: (loaded) =>
     set({
@@ -134,6 +145,7 @@ export const useModelStore = create<ModelState>((set) => ({
         ? state.multiSelection.filter((x) => x !== id)
         : [...state.multiSelection, id],
     })),
+  setViewport: (viewport) => set({ viewport }),
   selectTable: (id) => set({ ...noSelection, selectedTableId: id }),
   selectRelation: (id) => set({ ...noSelection, selectedRelationId: id }),
   selectNote: (id) => set({ ...noSelection, selectedNoteId: id }),

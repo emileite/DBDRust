@@ -86,7 +86,8 @@ serializá-lo de volta sem perda.
   **is n:m** e **Table Options** (MySQL) no editor de tabela. Overrides de tipo/prefixo por
   região são aplicados no SQL.
 - **Opções de exibição** no canvas: nível de coluna (Entidade/PK/Atributos/Físico), mostrar
-  índices e nomes de relação.
+  índices, nomes de relação e **grelha de páginas**. Navegação: **zoom in/out** e **fit view**
+  (barra lateral e *Display → Center Model*).
 - **Desfazer/Refazer** (histórico) e atalhos: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`,
   `Ctrl+C/X/V` (copiar/cortar/colar objetos), `Ctrl+A` (selecionar tudo) e `Delete`.
   Multi-seleção com Shift/Ctrl+clique no canvas.

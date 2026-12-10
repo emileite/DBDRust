@@ -84,7 +84,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Índices | OK | INDEX/UNIQUE/FULLTEXT + colunas |
 | Geração de SQL | OK | MySQL/MariaDB, SQLite, PostgreSQL; Creates/Drops/Optimize/Repair; opções principais; ordernar por FK; copiar/salvar |
 | Empacotamento | OK | `.deb`, `.rpm`, `.AppImage` |
-| Opções de exibição | Parcial | níveis Entity/PK/Atributo/Físico, mostrar índices e nomes de relação (OK); falta notação EER/Traditional e grelha de páginas |
+| Opções de exibição | Parcial | níveis de coluna, índices, nomes e grelha de páginas (OK); falta notação EER/Traditional |
 | Mostrar índices/nomes de relações no canvas | OK | toggles no canvas |
 | Notas / Imagens no canvas | OK | render, mover, editar, adicionar/substituir imagem por arquivo, excluir e persistir |
 | Regiões no canvas | OK | render/mover/editar/excluir/persistir; overwrite de TableType/Prefix aplicado na geração SQL |
@@ -111,8 +111,8 @@ Testes atuais: 23 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/
 ### P1 — completar o núcleo de modelagem
 1. **Notas, imagens e regiões no canvas** (feito: render/mover/editar/excluir/persistir,
    inclusive adicionar/substituir imagem por arquivo).
-2. **Opções de exibição**: níveis de coluna e mostrar índices/nomes (feito); falta notação
-   EER/Traditional e grelha de páginas.
+2. **Opções de exibição**: níveis de coluna, índices/nomes e grelha de páginas feitos; falta
+   notação EER/Traditional.
 3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m, override de
    região no SQL e Table Options/Advanced feitos.
 4. **Undo/redo**, atalhos, copiar/cortar/colar e multi-seleção/Select All feitos.
