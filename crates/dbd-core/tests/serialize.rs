@@ -147,3 +147,23 @@ fn apply_model_preserves_table_options() {
     let product2 = model2.tables.iter().find(|t| t.name == "product").unwrap();
     assert!(product2.table_options.contains("NextAutoIncVal=100"));
 }
+
+#[test]
+fn apply_model_preserves_relation_details() {
+    let (mut doc, model) = load("order.xml");
+    assert!(model
+        .relations
+        .iter()
+        .any(|r| r.optional_start && r.optional_end));
+    assert!(model.relations.iter().any(|r| !r.comments.is_empty()));
+
+    apply_model(&mut doc, &model);
+    let reparsed = Document::parse(&doc.to_xml_string()).expect("re-parse");
+    let model2 = Model::from_document(&reparsed);
+
+    assert!(model2
+        .relations
+        .iter()
+        .any(|r| r.optional_start && r.optional_end));
+    assert!(model2.relations.iter().any(|r| !r.comments.is_empty()));
+}

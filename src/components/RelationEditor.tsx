@@ -1,5 +1,6 @@
 import { useModelStore } from "../state/useModelStore";
 import {
+  MATCHING_OPTIONS,
   REF_ACTIONS,
   RELATION_KINDS,
   deleteRelation,
@@ -82,6 +83,22 @@ export default function RelationEditor() {
             {RELATION_KINDS.map((k) => (
               <option key={k.value} value={k.value}>
                 {k.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field">
+          Matching
+          <select
+            value={relation.matching}
+            onChange={(e) =>
+              commitRelation(relation.id, { matching: Number(e.target.value) })
+            }
+          >
+            {MATCHING_OPTIONS.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
               </option>
             ))}
           </select>
@@ -176,6 +193,30 @@ export default function RelationEditor() {
           <label>
             <input
               type="checkbox"
+              checked={relation.optional_start}
+              onChange={(e) =>
+                commitRelation(relation.id, {
+                  optional_start: e.target.checked,
+                })
+              }
+            />
+            Optional start
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={relation.optional_end}
+              onChange={(e) =>
+                commitRelation(relation.id, { optional_end: e.target.checked })
+              }
+            />
+            Optional end
+          </label>
+        </div>
+        <div className="col-flags" style={{ marginBottom: 10 }}>
+          <label>
+            <input
+              type="checkbox"
               checked={relation.create_ref_def}
               onChange={(e) =>
                 commitRelation(relation.id, {
@@ -196,6 +237,17 @@ export default function RelationEditor() {
             Invisible
           </label>
         </div>
+        <label className="field">
+          Comments
+          <textarea
+            key={`rel-comments-${relation.id}`}
+            rows={3}
+            defaultValue={relation.comments}
+            onBlur={(e) =>
+              commitRelation(relation.id, { comments: e.target.value })
+            }
+          />
+        </label>
         <button
           className="danger"
           onClick={() => {

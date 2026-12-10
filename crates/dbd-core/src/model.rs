@@ -337,6 +337,14 @@ pub struct Relation {
     pub on_delete: i32,
     pub on_update: i32,
     pub invisible: bool,
+    #[serde(default)]
+    pub optional_start: bool,
+    #[serde(default)]
+    pub optional_end: bool,
+    #[serde(default)]
+    pub comments: String,
+    #[serde(default)]
+    pub fk_fields_comments: String,
 }
 
 fn parse_fk_fields(raw: &str) -> Vec<(String, String)> {
@@ -388,6 +396,10 @@ impl Relation {
             on_delete,
             on_update,
             invisible: attr_bool(el, "Invisible", false),
+            optional_start: attr_bool(el, "OptionalStart", false),
+            optional_end: attr_bool(el, "OptionalEnd", false),
+            comments: attr_string(el, "Comments"),
+            fk_fields_comments: attr_string(el, "FKFieldsComments"),
         }
     }
 }

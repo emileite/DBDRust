@@ -80,7 +80,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Modelo XML (load/save, round-trip) | OK | Preserva settings/datatypes/notas/imagens/plugins; `bookshop.xml` e `order.xml` cobertos por testes |
 | Persistência de edições | OK | `apply_model` reescreve só `TABLES`/`RELATIONS` |
 | Canvas: tabelas/colunas | OK | criar/mover/excluir, tipos, PK/NN/AI/default/comentário |
-| Relações | OK | criar por arrasto, kind, FK fields, ações, invisível, excluir |
+| Relações | OK | criar por arrasto, kind, FK fields, matching, optional start/end, ações, comentários, invisível, excluir |
 | Índices | OK | INDEX/UNIQUE/FULLTEXT + colunas |
 | Geração de SQL | OK | MySQL/MariaDB, SQLite, PostgreSQL; Creates/Drops/Optimize/Repair; opções principais; ordernar por FK; copiar/salvar |
 | Empacotamento | OK | `.deb`, `.rpm`, `.AppImage` |

@@ -85,6 +85,10 @@ export interface Relation {
   on_delete: number;
   on_update: number;
   invisible: boolean;
+  optional_start: boolean;
+  optional_end: boolean;
+  comments: string;
+  fk_fields_comments: string;
 }
 
 export interface Note {

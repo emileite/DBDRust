@@ -296,6 +296,10 @@ export function createRelation(
     on_delete: 3,
     on_update: 3,
     invisible: false,
+    optional_start: false,
+    optional_end: false,
+    comments: "",
+    fk_fields_comments: "",
   });
 
   return next;
@@ -396,6 +400,11 @@ export const RELATION_KINDS: { value: number; label: string }[] = [
   { value: 3, label: "n:m" },
   { value: 4, label: "1:1 (subtype)" },
   { value: 5, label: "1:1 (non-identifying)" },
+];
+
+export const MATCHING_OPTIONS: { value: number; label: string }[] = [
+  { value: 0, label: "Full" },
+  { value: 1, label: "Partial" },
 ];
 
 export const REF_ACTIONS: { value: number; label: string }[] = [

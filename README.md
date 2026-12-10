@@ -77,8 +77,9 @@ serializá-lo de volta sem perda.
   arestas com cardinalidade, pan/zoom/minimap. Criar, mover e excluir tabelas; editar e
   adicionar/remover colunas (nome, tipo, PK, NOT NULL, auto-increment, default, comentário).
 - **Relações**: criar arrastando da borda de uma tabela até outra (gera a coluna de FK na
-  tabela de destino), editar nome, cardinalidade, campos da FK, `ON DELETE`/`ON UPDATE`,
-  gerar-FK e excluir. A aresta é selecionável no canvas.
+  tabela de destino), editar nome, cardinalidade, campos da FK, `Matching`, optional
+  start/end, `ON DELETE`/`ON UPDATE`, gerar-FK, comentários e excluir. A aresta é
+  selecionável no canvas.
 - **Índices**: adicionar/editar/remover índices por tabela (INDEX/UNIQUE/FULLTEXT) e marcar
   as colunas que os compõem. O `PRIMARY` é derivado das colunas PK.
 - **Standard Inserts**, **Table Type** (MyISAM/InnoDB/MEMORY/MERGE), **Table Prefix**,
