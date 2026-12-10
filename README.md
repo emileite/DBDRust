@@ -81,8 +81,8 @@ serializá-lo de volta sem perda.
   gerar-FK e excluir. A aresta é selecionável no canvas.
 - **Índices**: adicionar/editar/remover índices por tabela (INDEX/UNIQUE/FULLTEXT) e marcar
   as colunas que os compõem. O `PRIMARY` é derivado das colunas PK.
-- **Standard Inserts** e **Table Type** (MyISAM/InnoDB/MEMORY/MERGE) no editor de tabela,
-  com exportação opcional dos inserts no SQL.
+- **Standard Inserts**, **Table Type** (MyISAM/InnoDB/MEMORY/MERGE), **Table Prefix** e
+  **is n:m** no editor de tabela. Overrides de tipo/prefixo por região são aplicados no SQL.
 - **Opções de exibição** no canvas: nível de coluna (Entidade/PK/Atributos/Físico), mostrar
   índices e nomes de relação.
 - **Desfazer/Refazer** (histórico) e atalhos: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`,
@@ -91,11 +91,10 @@ serializá-lo de volta sem perda.
   excluir e persistir no XML. *(Adicionar/substituir imagem por arquivo ainda não implementado.)*
 - O SQL é regenerado a cada alteração.
 
-> **Persistência:** *Salvar modelo* grava as edições — o backend reescreve apenas as seções
-> `TABLES`/`RELATIONS` no XML carregado, preservando `SETTINGS`/datatypes, notas, imagens e
-> dados de plugins. Salvar **sem** editar é lossless (round-trip). Após editar, atributos
-> legados por tabela que ainda não modelamos (ex.: Standard Inserts, Table Options) não são
-> preservados.
+> **Persistência:** *Salvar modelo* grava as edições — o backend regrava as seções `TABLES`,
+> `RELATIONS`, `NOTES`, `IMAGES` e `REGIONS` no XML carregado e preserva `SETTINGS`/datatypes
+> e dados de plugins. Salvar **sem** editar é lossless (round-trip). Após editar, atributos
+> por tabela ainda não modelados (ex.: Table Options/Advanced) não são preservados.
 
 Validado com fixtures do projeto original:
 

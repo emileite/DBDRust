@@ -87,9 +87,10 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Opções de exibição | Parcial | níveis Entity/PK/Atributo/Físico, mostrar índices e nomes de relação (OK); falta notação EER/Traditional e grelha de páginas |
 | Mostrar índices/nomes de relações no canvas | OK | toggles no canvas |
 | Notas / Imagens no canvas | OK | render, mover, editar (texto/tamanho), excluir e persistir; falta adicionar/substituir imagem por arquivo |
-| Regiões no canvas | OK | render/mover/editar (cor/tamanho/comentário)/excluir e persistir |
+| Regiões no canvas | OK | render/mover/editar/excluir/persistir; overwrite de TableType/Prefix aplicado na geração SQL |
 | Standard Inserts / Table Type | OK | editor + opção de SQL (parse/serialize/export) |
-| Table Options / Advanced / Table Prefix | Ausente | - |
+| Table Prefix / is n:m | OK | editor + prefixo aplicado no SQL (com override de região) |
+| Table Options / Advanced | Ausente | - |
 | Undo/Redo, atalhos, excluir | OK | Ctrl+Z/Shift+Z/Y, Ctrl+S/O, Delete |
 | Copiar/colar, multi-seleção | Ausente | — |
 | Paletas (Datatypes/Model/Navigator), atalhos | Parcial | canvas tem zoom/minimap; falta paleta e atalhos |
@@ -111,8 +112,8 @@ Testes atuais: 19 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/
    Falta adicionar/substituir imagem por arquivo.
 2. **Opções de exibição**: níveis de coluna e mostrar índices/nomes (feito); falta notação
    EER/Traditional e grelha de páginas.
-3. **Table Editor completo**: Standard Inserts e Table Type feitos; faltam Table Options/
-   Advanced, Table Prefix e is n:m.
+3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m e override de
+   região no SQL feitos; faltam Table Options/Advanced.
 4. **Undo/redo** e atalhos feitos; faltam multi-seleção e copiar/colar (clipboard XML).
 5. **Atalhos** principais: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Delete` (feito).
 
