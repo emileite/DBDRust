@@ -1,0 +1,30 @@
+[package]
+name = "dbdrust"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "DBDRust — Tauri desktop shell"
+rust-version = "1.77"
+
+[lib]
+name = "dbdrust_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+dbd-core = { path = "../crates/dbd-core" }
+
+[features]
+# Production builds must embed the frontend. Enable with `--features custom-protocol`
+# (equivalent to what `tauri build` passes). Without it, the app tries the dev server.
+custom-protocol = ["tauri/custom-protocol"]
+
+# Keep this crate independent from the root workspace so `cargo test -p dbd-core`
+# never needs the GTK/WebKit system libraries required to build Tauri.
+[workspace]

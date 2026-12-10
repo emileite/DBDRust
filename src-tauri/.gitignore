@@ -1,0 +1,6 @@
+# Tauri / Rust build output
+/target/
+/gen/
+
+# Local Tauri artefacts
+.tauri/

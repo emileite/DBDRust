@@ -1,0 +1,54 @@
+use dbd_core::{apply_model, Document, ExportOptions, Model, ModelSummary};
+use serde::Serialize;
+
+/// Payload returned to the frontend after loading a model: counts, the typed
+/// model and the re-serialized XML (so the UI can save a round-tripped file).
+#[derive(Serialize)]
+pub struct LoadedModel {
+    pub summary: ModelSummary,
+    pub model: Model,
+    pub xml: String,
+}
+
+#[tauri::command]
+pub fn load_model(path: String) -> Result<LoadedModel, String> {
+    let raw = std::fs::read_to_string(&path).map_err(|e| format!("read {path}: {e}"))?;
+    let doc = Document::parse(&raw).map_err(|e| format!("parse {path}: {e}"))?;
+    let model = Model::from_document(&doc);
+    let summary = ModelSummary::from_model(&model, &doc);
+    Ok(LoadedModel {
+        summary,
+        model,
+        xml: doc.to_xml_string(),
+    })
+}
+
+/// Saves the model. When `model` is provided (edited in the canvas), its tables
+/// and relations replace those of the loaded `xml`, preserving the rest of the
+/// document (settings, datatypes, notes, images, plugins). Returns the saved XML.
+#[tauri::command]
+pub fn save_model(
+    path: String,
+    xml: String,
+    model: Option<Model>,
+) -> Result<String, String> {
+    let mut doc = Document::parse(&xml).map_err(|e| format!("invalid XML: {e}"))?;
+    if let Some(model) = &model {
+        apply_model(&mut doc, model);
+    }
+    let out = doc.to_xml_string();
+    std::fs::write(&path, &out).map_err(|e| format!("write {path}: {e}"))?;
+    Ok(out)
+}
+
+/// Generates the SQL script for the given model and export options.
+#[tauri::command]
+pub fn generate_sql(model: Model, options: ExportOptions) -> Result<String, String> {
+    Ok(dbd_core::generate_sql(&model, &options))
+}
+
+/// Writes arbitrary text (used to save the generated `.sql` script).
+#[tauri::command]
+pub fn save_text(path: String, contents: String) -> Result<(), String> {
+    std::fs::write(&path, contents).map_err(|e| format!("write {path}: {e}"))
+}
