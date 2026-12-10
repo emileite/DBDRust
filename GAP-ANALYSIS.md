@@ -1,0 +1,170 @@
+# Análise de Lacunas — DBDesigner original vs. port Rust
+
+Comparação entre o **DBDesigner original** (em `DBDesigner_original/`, binário Windows +
+documentação + dados + exemplos) e o port **DBDRust** deste repositório.
+
+> Fontes usadas: `DBDesigner_original/Doc/*.html` (manual oficial), `Data/*.ini`
+> (tipos, settings, traduções), `Examples/*.xml` (modelos) e o código-fonte do
+> DBDesigner Fork (https://github.com/joaopauloschuler/dbdesigner-fork).
+> As lacunas abaixo servem de backlog priorizado.
+
+---
+
+## 1. Inventário de funcionalidades do original
+
+### Interface e modos
+- Menus principais: **File, Edit, Display, Database, Plugins, Options, Windows, Help**.
+- Paletas: Toolbar, Tools, Navigator & Info, Datatypes, DB-Model, Statusbar.
+- **Modos**: Design e Query (`Ctrl+Tab`).
+- Multi-documentos (várias janelas de modelo), cascata/lado a lado.
+- Estilos de janela, paletas dock/undock, posições, marcadores de posição.
+- Zoom (trackbar, atalhos, status bar), grelha de posição, grelha de páginas.
+
+### Design (modelagem)
+- Criar/mover/selecionar/excluir tabelas; nome `table_XX`; editor de tabela.
+- Colunas: nome, datatype (arrastar da paleta), parâmetros, NOT NULL, opções do tipo,
+  auto-increment, default, comentário, reordenar.
+- PK (ícone de chave; PRIMARY automático e não removível).
+- Índices: adicionar/remover, tipo (INDEX/UNIQUE/FULLTEXT), colunas por drag'n'drop.
+- Relações: 1:1, 1:n, 1:n non-identifying, n:m (identifying/non-identifying/subtipo),
+  editor de relação (kind, FK fields, RefDef, optional ends, invisível, comentários).
+- Regiões (cores, sobreposição de settings das tabelas), Notas, Imagens (PNG/BMP).
+- Tabela: Table Prefix (MySQL db), Table Type (MyISAM/InnoDB/...), is n:m, Table Options,
+  Advanced Table Options, Standard Inserts, comentários.
+- Datatype palette: comuns/todos, tipo definido pelo usuário, editor de datatype,
+  "Replace Datatypes in Tables", "Reinitialise Datatypes", substituição por SGBD.
+- Undo/Redo (limite configurável), Copiar/Cortar/Colar (XML no clipboard), Select All,
+  Delete, Add/Link Model.
+
+### Exibição (Display)
+- Notação: EER, EER [1,n], Traditional (Erwin).
+- Colunas: Entity / Primary Key / Attribute / Physical Schema; mostrar FKs.
+- Mostrar índices, nomes de relações, grelha de páginas.
+
+### Exportação SQL (File → Export)
+- Create script, Drop script, Optimize, Repair (MySQL).
+- Opções: selecionar tabelas, ordem por FK, PK, índices, FK, table options, standard
+  inserts, comentários, NULL (MySQL), índices portáveis (MySQL), esconder NO ACTION,
+  GO (SQL Server), commit (Oracle/PostgreSQL), índice de FK (Oracle), DEFAULT antes de
+  NOT NULL, generators/sequences, last change/last delete.
+- Bancos: MySQL, Oracle, PostgreSQL, SQL Server, SQLite, FireBird (no fork).
+- Salvar script em arquivo; copiar para clipboard.
+
+### Banco de dados
+- Gerenciador de conexões (hosts, bancos, drivers MySQL/Oracle/ODBC/SQLite/MSSQL).
+- Criar/apagar banco; conectar como usuário.
+- **Sincronização** modelo ↔ banco (options: ignorar tabelas, standard inserts, comparação).
+- **Engenharia reversa** (selecionar tabelas, layout em grelha, criar relações automáticas,
+  substituição de datatypes, criar standard inserts).
+- Salvar/abrir modelo no próprio banco.
+
+### Query mode
+- Query builder por drag'n'drop (SELECT/JOIN/WHERE/GROUP BY/HAVING/ORDER BY/SET/FROM).
+- SQL Command Editor, histórico/persistência de comandos, execução (F9).
+- Data grid editável, Apply Changes (INSERT/UPDATE/DELETE), BLOB editor.
+- Exportar registros / imprimir para PDF; copiar SQL formatado para ASP/Delphi/PHP.
+
+### Plugins e extras
+- Plugins: HTML Report, DataImporter (CSV), SimpleWebFront (PHP), Demo.
+- Exportar modelo como imagem (PNG/JPEG/BMP), copiar como imagem.
+- Impressão, Page & Printer Setup, exportação PDF embutida.
+- Internacionalização via arquivos de tradução.
+- Recent files, settings, posições de janela, dicas de inicialização.
+
+---
+
+## 2. Estado atual do port Rust
+
+| Área | Estado | Observação |
+|---|---|---|
+| Modelo XML (load/save, round-trip) | OK | Preserva settings/datatypes/notas/imagens/plugins; `bookshop.xml` e `order.xml` cobertos por testes |
+| Persistência de edições | OK | `apply_model` reescreve só `TABLES`/`RELATIONS` |
+| Canvas: tabelas/colunas | OK | criar/mover/excluir, tipos, PK/NN/AI/default/comentário |
+| Relações | OK | criar por arrasto, kind, FK fields, ações, invisível, excluir |
+| Índices | OK | INDEX/UNIQUE/FULLTEXT + colunas |
+| Geração de SQL | OK | MySQL/MariaDB, SQLite, PostgreSQL; Creates/Drops/Optimize/Repair; opções principais; ordernar por FK; copiar/salvar |
+| Empacotamento | OK | `.deb`, `.rpm`, `.AppImage` |
+| Opções de exibição | Parcial | níveis Entity/PK/Atributo/Físico, mostrar índices e nomes de relação (OK); falta notação EER/Traditional e grelha de páginas |
+| Mostrar índices/nomes de relações no canvas | OK | toggles no canvas |
+| Notas / Imagens no canvas | OK | render, mover, editar (texto/tamanho), excluir e persistir; falta adicionar/substituir imagem por arquivo |
+| Regiões no canvas | OK | render/mover/editar (cor/tamanho/comentário)/excluir e persistir |
+| Standard Inserts / Table Type | OK | editor + opção de SQL (parse/serialize/export) |
+| Table Options / Advanced / Table Prefix | Ausente | - |
+| Undo/Redo, atalhos, excluir | OK | Ctrl+Z/Shift+Z/Y, Ctrl+S/O, Delete |
+| Copiar/colar, multi-seleção | Ausente | — |
+| Paletas (Datatypes/Model/Navigator), atalhos | Parcial | canvas tem zoom/minimap; falta paleta e atalhos |
+| Conexões de banco, sync, reverse engineering | Ausente | — |
+| Query mode (builder, grid, DML, BLOB) | Ausente | — |
+| Plugins, PDF/impressão, exportar imagem | Ausente | — |
+| Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
+| Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
+
+Testes atuais: 19 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/3/2/36),
+`db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
+
+---
+
+## 3. Lacunas priorizadas (sugestão de roadmap)
+
+### P1 — completar o núcleo de modelagem
+1. **Notas, imagens e regiões no canvas** (feito: render/mover/editar/excluir/persistir).
+   Falta adicionar/substituir imagem por arquivo.
+2. **Opções de exibição**: níveis de coluna e mostrar índices/nomes (feito); falta notação
+   EER/Traditional e grelha de páginas.
+3. **Table Editor completo**: Standard Inserts e Table Type feitos; faltam Table Options/
+   Advanced, Table Prefix e is n:m.
+4. **Undo/redo** e atalhos feitos; faltam multi-seleção e copiar/colar (clipboard XML).
+5. **Atalhos** principais: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Delete` (feito).
+
+### P2 — banco de dados
+6. **Conexões** (SQLite/MySQL) e **engenharia reversa**.
+7. **Sincronização** modelo ↔ banco.
+8. **Query mode** (builder, SQL editor, grid editável, DML, histórico).
+
+### P3 — extras
+9. Plugins (HTML Report, DataImporter, SimpleWebFront).
+10. Exportar modelo como imagem / PDF / impressão.
+11. Multi-documentos, Add/Link Model, Save in DB.
+12. Dialetos Oracle/SQL Server; internacionalização.
+
+---
+
+## 4. Podemos usar o REA para analisar o original?
+
+**Sim, é possível — com ressalvas e provavelmente não é necessário para a maior parte.**
+
+O [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) conecta um agente a
+ferramentas de engenharia reversa (desmontagem/decompilação de binários, apps JS/Electron,
+.NET, Android, sites) via MCP/CLI. Para o `DBDesigner4.exe` (PE32, Delphi/CLX + Qt):
+
+- **Requisitos**: `npx rea-agents setup` (integração com o agente), um provedor de
+  análise nativa — Ghidra (grátis), IDA Pro, Hopper ou Kuna — e autorização de uso sobre o
+  software. Em Linux, Ghidra é a opção viável; o alvo é 32-bit Windows PE.
+- **O que o REA ajuda**: comportamentos que **não estão** na documentação/fonte, por
+  exemplo layout exato de menus, granularidade do undo, algoritmo de auto-layout na
+  engenharia reversa, curvas das relações, detalhes de sincronização.
+- **Por que não é o melhor caminho aqui**: o **código-fonte completo** do DBDesigner Fork
+  está público (Delphi/FPC) e o manual oficial está em `DBDesigner_original/Doc`. Isso é
+  muito mais rápido e confiável para paridade de comportamento do que decompilar o
+  binário. O REA seria um complemento para casos pontuais "só no binário".
+
+**Recomendação:** fazer o backlog acima baseado em **fonte + documentação** (sem REA). Se
+surgir uma dúvida específica que só o binário responde, então configurar o REA com Ghidra
+e investigar aquele ponto. Observação legal: REA deve ser usado apenas em software que você
+possui/tem autorização para analisar.
+
+### Se decidir usar o REA
+1. Instalar Node.js (já temos) e rodar `npx rea-agents setup` em uma pasta fora do projeto.
+2. Registrar o MCP no agente (opencode suporta MCP; o instalador tem agentes suportados —
+   pode ser necessário registro manual).
+3. Configurar o provedor nativo (Ghidra) e apontar para `DBDesigner_original/DBDesigner4.exe`.
+4. Investigar uma pergunta por vez (ex.: "como a sincronização decide ALTER vs CREATE?").
+
+---
+
+## 5. Próximos passos concretos
+
+- Fixture `bookshop.xml` adicionada e coberta por teste (feito).
+- Atacar **P1.1 (regiões/notas/imagens)** ou **P1.3 (Standard Inserts/Table Options)**,
+  que são as lacunas mais visíveis para paridade de modelagem.
+- Manter `PLANO-MVP.md` §12 atualizado a cada divergência.
