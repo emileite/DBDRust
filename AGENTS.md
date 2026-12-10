@@ -111,6 +111,16 @@ Uma mudança só está pronta quando:
 3. Quando aplicável, a saída/SQL é comparada com o original (fixtures de paridade).
 4. `README.md`/`PLANO-MVP.md` atualizados se o comportamento ou o escopo mudar.
 
+## Versionamento e releases
+
+A cada conjunto de alterações:
+
+1. Atualize a versão em `package.json`, `src-tauri/tauri.conf.json` e nos `Cargo.toml`.
+2. Rode os testes/builds e faça **commit + push** para `origin main`.
+3. Crie uma **nova tag anotada** `vX.Y.Z` e envie (`git push origin vX.Y.Z`).
+4. Publique um **GitHub Release** com notas e artefatos (`.deb`, `.rpm`, `.AppImage`,
+   `tar.gz` do pacman e o binário `dbdrust`) via `gh release create`.
+
 ## Estado atual
 
 - **Fases 0–4 implementadas**: scaffold Tauri/React, modelo + XML round-trip, geração de
