@@ -1,0 +1,15 @@
+[package]
+name = "dbd-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core model and DBDesigner-compatible XML I/O for the Rust port"
+
+[dependencies]
+quick-xml = "0.36"
+serde = { version = "1", features = ["derive"] }
+thiserror = "1"
+
+[dev-dependencies]
+pretty_assertions = "1"
