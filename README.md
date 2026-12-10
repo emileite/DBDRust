@@ -5,6 +5,11 @@ uma ferramenta visual de modelagem de banco de dados (diagramas EER) que gera sc
 O objetivo é reproduzir o comportamento do DBDesigner original, com um núcleo de domínio em
 Rust testável e independente de GUI.
 
+Este projeto é **inspirado no excelente software de desenho de banco de dados
+[DBDesigner 4](https://www.fabforce.net/dbdesigner4/)** e tem como base o projeto aberto
+[DBDesigner Fork](https://github.com/joaopauloschuler/dbdesigner-fork), como uma forma de
+**manter vivo o legado** do DBDesigner original.
+
 > **Status: MVP funcional.** Fases 0–4 concluídas e **persistência das edições** implementada:
 > leitura/gravação do XML, geração de SQL (MySQL/MariaDB, SQLite, PostgreSQL), canvas com
 > edição de tabelas/colunas, relações e índices, salvamento das edições no XML e
