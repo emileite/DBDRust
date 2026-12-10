@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useModelStore, type ColumnLevel } from "./state/useModelStore";
-import { openModelDialog, saveModelDialog } from "./lib/tauri";
+import {
+  copyText,
+  openModelDialog,
+  readClipboardText,
+  saveModelDialog,
+} from "./lib/tauri";
 import {
   createImage,
   createNote,
@@ -11,9 +16,14 @@ import {
   deleteRegion,
   deleteRelation,
   deleteTable,
+  pasteImage,
+  pasteNote,
+  pasteRegion,
+  pasteTable,
   summaryFromModel,
 } from "./lib/modelOps";
 import type { ScriptMode } from "./types/export";
+import type { ModelImage, Note, Region, Table } from "./types/model";
 import { pickImage } from "./lib/images";
 import MenuBar, { type Menu } from "./components/MenuBar";
 import ToolsPalette from "./components/ToolsPalette";
@@ -26,6 +36,12 @@ import NoteEditor from "./components/NoteEditor";
 import ImageEditor from "./components/ImageEditor";
 import RegionEditor from "./components/RegionEditor";
 import ExportSqlDialog from "./components/ExportSqlDialog";
+
+type ClipboardObject =
+  | { kind: "table"; data: Table }
+  | { kind: "note"; data: Note }
+  | { kind: "region"; data: Region }
+  | { kind: "image"; data: ModelImage };
 
 function AboutDialog({ onClose }: { onClose: () => void }) {
   return (
@@ -188,8 +204,97 @@ export default function App() {
     }
   }
 
-  const actions = useRef({ save: handleSave, open: handleOpen, del: deleteSelected });
-  actions.current = { save: handleSave, open: handleOpen, del: deleteSelected };
+  async function copySelected() {
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    const model = state.loaded.model;
+    let payload: ClipboardObject | null = null;
+    if (state.selectedTableId !== null) {
+      const table = model.tables.find((t) => t.id === state.selectedTableId);
+      if (table) payload = { kind: "table", data: table };
+    } else if (state.selectedNoteId !== null) {
+      const note = model.notes.find((n) => n.id === state.selectedNoteId);
+      if (note) payload = { kind: "note", data: note };
+    } else if (state.selectedRegionId !== null) {
+      const region = model.regions.find((r) => r.id === state.selectedRegionId);
+      if (region) payload = { kind: "region", data: region };
+    } else if (state.selectedImageId !== null) {
+      const image = model.images.find((i) => i.id === state.selectedImageId);
+      if (image) payload = { kind: "image", data: image };
+    }
+    if (!payload) return;
+    try {
+      await copyText(JSON.stringify(payload));
+      setSaveInfo("Copied to clipboard.");
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+
+  async function cutSelected() {
+    await copySelected();
+    deleteSelected();
+  }
+
+  async function pasteClipboard() {
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    try {
+      const text = await readClipboardText();
+      if (!text) return;
+      const payload = JSON.parse(text) as ClipboardObject;
+      const model = state.loaded.model;
+      switch (payload.kind) {
+        case "table": {
+          const next = pasteTable(model, payload.data);
+          state.updateModel(next);
+          state.selectTable(next.tables[next.tables.length - 1].id);
+          break;
+        }
+        case "note": {
+          const next = pasteNote(model, payload.data);
+          state.updateModel(next);
+          state.selectNote(next.notes[next.notes.length - 1].id);
+          break;
+        }
+        case "region": {
+          const next = pasteRegion(model, payload.data);
+          state.updateModel(next);
+          state.selectRegion(next.regions[next.regions.length - 1].id);
+          break;
+        }
+        case "image": {
+          const next = pasteImage(model, payload.data);
+          state.updateModel(next);
+          state.selectImage(next.images[next.images.length - 1].id);
+          break;
+        }
+        default:
+          setError("Clipboard does not contain a DBDRust object.");
+          return;
+      }
+      setSaveInfo("Pasted from clipboard.");
+    } catch {
+      setError("Clipboard does not contain a DBDRust object.");
+    }
+  }
+
+  const actions = useRef({
+    save: handleSave,
+    open: handleOpen,
+    del: deleteSelected,
+    copy: copySelected,
+    cut: cutSelected,
+    paste: pasteClipboard,
+  });
+  actions.current = {
+    save: handleSave,
+    open: handleOpen,
+    del: deleteSelected,
+    copy: copySelected,
+    cut: cutSelected,
+    paste: pasteClipboard,
+  };
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -213,6 +318,22 @@ export default function App() {
         return;
       }
       if (typing) return;
+
+      if (mod && event.key.toLowerCase() === "c") {
+        event.preventDefault();
+        void actions.current.copy();
+        return;
+      }
+      if (mod && event.key.toLowerCase() === "x") {
+        event.preventDefault();
+        void actions.current.cut();
+        return;
+      }
+      if (mod && event.key.toLowerCase() === "v") {
+        event.preventDefault();
+        void actions.current.paste();
+        return;
+      }
 
       const state = useModelStore.getState();
       if (mod && event.key.toLowerCase() === "z") {
@@ -239,6 +360,12 @@ export default function App() {
   const hasSelection =
     selectedTableId !== null ||
     selectedRelationId !== null ||
+    selectedNoteId !== null ||
+    selectedImageId !== null ||
+    selectedRegionId !== null;
+
+  const canCopy =
+    selectedTableId !== null ||
     selectedNoteId !== null ||
     selectedImageId !== null ||
     selectedRegionId !== null;
@@ -328,10 +455,25 @@ export default function App() {
           enabled: !!loaded && future.length > 0,
         },
         { separator: true },
-        { label: "Copy", enabled: false },
+        {
+          label: "Copy",
+          shortcut: "Ctrl+C",
+          onClick: copySelected,
+          enabled: canCopy,
+        },
         { label: "Copy selected Objects as Image", enabled: false },
-        { label: "Cut", enabled: false },
-        { label: "Paste", enabled: false },
+        {
+          label: "Cut",
+          shortcut: "Ctrl+X",
+          onClick: cutSelected,
+          enabled: canCopy,
+        },
+        {
+          label: "Paste",
+          shortcut: "Ctrl+V",
+          onClick: pasteClipboard,
+          enabled: !!loaded,
+        },
         { separator: true },
         {
           label: "Delete",

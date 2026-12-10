@@ -637,3 +637,86 @@ export function replaceImageData(
   image.height = data.height;
   return next;
 }
+
+// ---- Copiar/colar (objetos) ----
+
+function uniqueName(base: string, used: Set<string>): string {
+  if (!used.has(base.toLowerCase())) return base;
+  let n = 2;
+  while (used.has(`${base}_${n}`.toLowerCase())) n += 1;
+  return `${base}_${n}`;
+}
+
+export function pasteTable(model: Model, source: Table): Model {
+  const next = clone(model);
+  let cursor = nextId(next);
+  const tableId = cursor;
+  cursor += 1;
+
+  const columnIdMap = new Map<number, number>();
+  const columns = source.columns.map((column) => {
+    const id = cursor;
+    cursor += 1;
+    columnIdMap.set(column.id, id);
+    return { ...structuredClone(column), id };
+  });
+  const indices = source.indices.map((index) => ({
+    ...structuredClone(index),
+    id: cursor++,
+    columns: index.columns.map((ic) => ({
+      ...ic,
+      id_column: columnIdMap.get(ic.id_column) ?? ic.id_column,
+    })),
+  }));
+
+  const used = new Set(next.tables.map((t) => t.name.toLowerCase()));
+  next.tables.push({
+    ...structuredClone(source),
+    id: tableId,
+    name: uniqueName(`${source.name}_copy`, used),
+    x: source.x + 30,
+    y: source.y + 30,
+    columns,
+    indices,
+  });
+  return next;
+}
+
+export function pasteNote(model: Model, source: Note): Model {
+  const next = clone(model);
+  const used = new Set(next.notes.map((n) => n.name.toLowerCase()));
+  next.notes.push({
+    ...structuredClone(source),
+    id: nextId(next),
+    name: uniqueName(`${source.name}_copy`, used),
+    x: source.x + 30,
+    y: source.y + 30,
+  });
+  return next;
+}
+
+export function pasteRegion(model: Model, source: Region): Model {
+  const next = clone(model);
+  const used = new Set(next.regions.map((r) => r.name.toLowerCase()));
+  next.regions.push({
+    ...structuredClone(source),
+    id: nextId(next),
+    name: uniqueName(`${source.name}_copy`, used),
+    x: source.x + 30,
+    y: source.y + 30,
+  });
+  return next;
+}
+
+export function pasteImage(model: Model, source: ModelImage): Model {
+  const next = clone(model);
+  const used = new Set(next.images.map((i) => i.name.toLowerCase()));
+  next.images.push({
+    ...structuredClone(source),
+    id: nextId(next),
+    name: uniqueName(`${source.name}_copy`, used),
+    x: source.x + 30,
+    y: source.y + 30,
+  });
+  return next;
+}

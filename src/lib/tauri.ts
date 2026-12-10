@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
+import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import type { LoadedModel, Model } from "../types/model";
 import type { ExportOptions } from "../types/export";
 
@@ -69,6 +69,11 @@ export function generateSql(
 /** Copies text to the system clipboard. */
 export async function copyText(text: string): Promise<void> {
   await writeText(text);
+}
+
+/** Reads text from the system clipboard. */
+export async function readClipboardText(): Promise<string> {
+  return readText();
 }
 
 /** Opens a save dialog and writes the given SQL text to a file. */
