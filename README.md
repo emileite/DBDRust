@@ -88,7 +88,8 @@ serializá-lo de volta sem perda.
 - **Opções de exibição** no canvas: nível de coluna (Entidade/PK/Atributos/Físico), mostrar
   índices e nomes de relação.
 - **Desfazer/Refazer** (histórico) e atalhos: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`,
-  `Ctrl+C/X/V` (copiar/cortar/colar objeto) e `Delete` (excluir selecionado).
+  `Ctrl+C/X/V` (copiar/cortar/colar objetos), `Ctrl+A` (selecionar tudo) e `Delete`.
+  Multi-seleção com Shift/Ctrl+clique no canvas.
 - **Notas, imagens e regiões** no canvas: render, mover, editar (texto/tamanho/cor/comentário),
   adicionar/substituir imagem por arquivo, excluir e persistir no XML.
 - O SQL é regenerado a cada alteração.

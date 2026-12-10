@@ -57,6 +57,9 @@ export default function DiagramCanvas() {
   const selectedImageId = useModelStore((s) => s.selectedImageId);
   const selectedRegionId = useModelStore((s) => s.selectedRegionId);
   const display = useModelStore((s) => s.display);
+  const multiSelection = useModelStore((s) => s.multiSelection);
+  const setMultiSelection = useModelStore((s) => s.setMultiSelection);
+  const toggleMultiSelection = useModelStore((s) => s.toggleMultiSelection);
   const selectTable = useModelStore((s) => s.selectTable);
   const selectRelation = useModelStore((s) => s.selectRelation);
   const selectNote = useModelStore((s) => s.selectNote);
@@ -75,7 +78,9 @@ export default function DiagramCanvas() {
       id: `region-${region.id}`,
       type: "region",
       position: { x: region.x, y: region.y },
-      selected: region.id === selectedRegionId,
+      selected:
+        multiSelection.includes(`region-${region.id}`) ||
+        (multiSelection.length === 0 && region.id === selectedRegionId),
       draggable: true,
       zIndex: -1,
       data: { region },
@@ -84,21 +89,27 @@ export default function DiagramCanvas() {
       id: String(table.id),
       type: "table",
       position: { x: table.x, y: table.y },
-      selected: table.id === selectedTableId,
+      selected:
+        multiSelection.includes(String(table.id)) ||
+        (multiSelection.length === 0 && table.id === selectedTableId),
       data: { table, datatypes: model.datatypes, display },
     }));
     const noteNodes: Node[] = (model.notes ?? []).map((note) => ({
       id: `note-${note.id}`,
       type: "note",
       position: { x: note.x, y: note.y },
-      selected: note.id === selectedNoteId,
+      selected:
+        multiSelection.includes(`note-${note.id}`) ||
+        (multiSelection.length === 0 && note.id === selectedNoteId),
       data: { note },
     }));
     const imageNodes: Node[] = (model.images ?? []).map((image) => ({
       id: `image-${image.id}`,
       type: "image",
       position: { x: image.x, y: image.y },
-      selected: image.id === selectedImageId,
+      selected:
+        multiSelection.includes(`image-${image.id}`) ||
+        (multiSelection.length === 0 && image.id === selectedImageId),
       data: { image },
     }));
     setNodes([...regionNodes, ...tableNodes, ...noteNodes, ...imageNodes]);
@@ -109,6 +120,7 @@ export default function DiagramCanvas() {
     selectedNoteId,
     selectedImageId,
     selectedRegionId,
+    multiSelection,
     setNodes,
   ]);
 
@@ -118,7 +130,9 @@ export default function DiagramCanvas() {
     return model.relations
       .filter((r) => ids.has(r.src_table) && ids.has(r.dest_table))
       .map((r) => {
-        const selected = r.id === selectedRelationId;
+        const selected =
+          r.id === selectedRelationId ||
+          multiSelection.includes(`rel-${r.id}`);
         return {
           id: `rel-${r.id}`,
           source: String(r.src_table),
@@ -136,7 +150,7 @@ export default function DiagramCanvas() {
           labelStyle: selected ? { fill: "#1d4ed8", fontWeight: 700 } : undefined,
         };
       });
-  }, [model, selectedRelationId, display.showRelationNames]);
+  }, [model, selectedRelationId, display.showRelationNames, multiSelection]);
 
   const handleDragStop: OnNodeDrag = (_event, node) => {
     const state = useModelStore.getState();
@@ -205,19 +219,34 @@ export default function DiagramCanvas() {
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onNodeDragStop={handleDragStop}
-        onNodeClick={(_event, node) => {
+        onNodeClick={(event, node) => {
+          if (event.shiftKey || event.ctrlKey || event.metaKey) {
+            toggleMultiSelection(node.id);
+            return;
+          }
+          setMultiSelection([]);
           if (node.type === "region") selectRegion(idFrom(node.id, "region-"));
           else if (node.type === "note") selectNote(idFrom(node.id, "note-"));
           else if (node.type === "image") selectImage(idFrom(node.id, "image-"));
           else selectTable(Number(node.id));
         }}
-        onEdgeClick={(_event, edge) => {
+        onEdgeClick={(event, edge) => {
           const id = (edge.data as { relationId?: number } | undefined)
             ?.relationId;
-          if (id !== undefined) selectRelation(id);
+          if (id === undefined) return;
+          if (event.shiftKey || event.ctrlKey || event.metaKey) {
+            toggleMultiSelection(edge.id);
+            return;
+          }
+          setMultiSelection([]);
+          selectRelation(id);
         }}
         onConnect={handleConnect}
-        onPaneClick={() => selectTable(null)}
+        onPaneClick={() => {
+          setMultiSelection([]);
+          selectTable(null);
+        }}
+        multiSelectionKeyCode={null}
         deleteKeyCode={null}
         fitView
         minZoom={0.2}

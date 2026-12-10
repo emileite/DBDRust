@@ -23,7 +23,7 @@ import {
   summaryFromModel,
 } from "./lib/modelOps";
 import type { ScriptMode } from "./types/export";
-import type { ModelImage, Note, Region, Table } from "./types/model";
+import type { Model, ModelImage, Note, Region, Table } from "./types/model";
 import { pickImage } from "./lib/images";
 import MenuBar, { type Menu } from "./components/MenuBar";
 import ToolsPalette from "./components/ToolsPalette";
@@ -37,11 +37,34 @@ import ImageEditor from "./components/ImageEditor";
 import RegionEditor from "./components/RegionEditor";
 import ExportSqlDialog from "./components/ExportSqlDialog";
 
-type ClipboardObject =
+type SingleObject =
   | { kind: "table"; data: Table }
   | { kind: "note"; data: Note }
   | { kind: "region"; data: Region }
   | { kind: "image"; data: ModelImage };
+
+type ClipboardObject = SingleObject | { kind: "objects"; items: SingleObject[] };
+
+function selectionItems(model: Model, ids: string[]): SingleObject[] {
+  const items: SingleObject[] = [];
+  for (const id of ids) {
+    if (id.startsWith("rel-")) continue;
+    if (id.startsWith("note-")) {
+      const note = model.notes.find((n) => `note-${n.id}` === id);
+      if (note) items.push({ kind: "note", data: note });
+    } else if (id.startsWith("image-")) {
+      const image = model.images.find((i) => `image-${i.id}` === id);
+      if (image) items.push({ kind: "image", data: image });
+    } else if (id.startsWith("region-")) {
+      const region = model.regions.find((r) => `region-${r.id}` === id);
+      if (region) items.push({ kind: "region", data: region });
+    } else {
+      const table = model.tables.find((t) => String(t.id) === id);
+      if (table) items.push({ kind: "table", data: table });
+    }
+  }
+  return items;
+}
 
 function AboutDialog({ onClose }: { onClose: () => void }) {
   return (
@@ -76,6 +99,7 @@ export default function App() {
     past,
     future,
     display,
+    multiSelection,
     setLoaded,
     markSaved,
     undo,
@@ -182,6 +206,36 @@ export default function App() {
   function deleteSelected() {
     const state = useModelStore.getState();
     if (!state.loaded) return;
+
+    if (state.multiSelection.length > 0) {
+      let next = state.loaded.model;
+      const ids = state.multiSelection;
+      const relIds = ids
+        .filter((id) => id.startsWith("rel-"))
+        .map((id) => Number(id.slice(4)));
+      const tableIds = ids
+        .filter((id) => /^\d+$/.test(id))
+        .map((id) => Number(id));
+      const noteIds = ids
+        .filter((id) => id.startsWith("note-"))
+        .map((id) => Number(id.slice(5)));
+      const imageIds = ids
+        .filter((id) => id.startsWith("image-"))
+        .map((id) => Number(id.slice(6)));
+      const regionIds = ids
+        .filter((id) => id.startsWith("region-"))
+        .map((id) => Number(id.slice(7)));
+      for (const id of relIds) next = deleteRelation(next, id);
+      for (const id of tableIds) next = deleteTable(next, id);
+      for (const id of noteIds) next = deleteNote(next, id);
+      for (const id of imageIds) next = deleteImage(next, id);
+      for (const id of regionIds) next = deleteRegion(next, id);
+      state.updateModel(next);
+      state.setMultiSelection([]);
+      state.selectTable(null);
+      return;
+    }
+
     if (state.selectedRelationId !== null) {
       state.updateModel(
         deleteRelation(state.loaded.model, state.selectedRelationId),
@@ -209,7 +263,11 @@ export default function App() {
     if (!state.loaded) return;
     const model = state.loaded.model;
     let payload: ClipboardObject | null = null;
-    if (state.selectedTableId !== null) {
+
+    if (state.multiSelection.length > 0) {
+      const items = selectionItems(model, state.multiSelection);
+      if (items.length > 0) payload = { kind: "objects", items };
+    } else if (state.selectedTableId !== null) {
       const table = model.tables.find((t) => t.id === state.selectedTableId);
       if (table) payload = { kind: "table", data: table };
     } else if (state.selectedNoteId !== null) {
@@ -244,6 +302,43 @@ export default function App() {
       if (!text) return;
       const payload = JSON.parse(text) as ClipboardObject;
       const model = state.loaded.model;
+
+      if (payload.kind === "objects") {
+        let next = model;
+        let lastTable: number | null = null;
+        let lastNote: number | null = null;
+        let lastRegion: number | null = null;
+        let lastImage: number | null = null;
+        for (const item of payload.items) {
+          switch (item.kind) {
+            case "table":
+              next = pasteTable(next, item.data);
+              lastTable = next.tables[next.tables.length - 1].id;
+              break;
+            case "note":
+              next = pasteNote(next, item.data);
+              lastNote = next.notes[next.notes.length - 1].id;
+              break;
+            case "region":
+              next = pasteRegion(next, item.data);
+              lastRegion = next.regions[next.regions.length - 1].id;
+              break;
+            case "image":
+              next = pasteImage(next, item.data);
+              lastImage = next.images[next.images.length - 1].id;
+              break;
+          }
+        }
+        state.updateModel(next);
+        state.setMultiSelection([]);
+        if (lastTable !== null) state.selectTable(lastTable);
+        else if (lastNote !== null) state.selectNote(lastNote);
+        else if (lastRegion !== null) state.selectRegion(lastRegion);
+        else if (lastImage !== null) state.selectImage(lastImage);
+        setSaveInfo("Pasted from clipboard.");
+        return;
+      }
+
       switch (payload.kind) {
         case "table": {
           const next = pasteTable(model, payload.data);
@@ -279,6 +374,21 @@ export default function App() {
     }
   }
 
+  function selectAll() {
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    const model = state.loaded.model;
+    const ids = [
+      ...model.tables.map((t) => String(t.id)),
+      ...model.relations.map((r) => `rel-${r.id}`),
+      ...model.notes.map((n) => `note-${n.id}`),
+      ...model.images.map((i) => `image-${i.id}`),
+      ...model.regions.map((r) => `region-${r.id}`),
+    ];
+    state.setMultiSelection(ids);
+    state.selectTable(null);
+  }
+
   const actions = useRef({
     save: handleSave,
     open: handleOpen,
@@ -286,6 +396,7 @@ export default function App() {
     copy: copySelected,
     cut: cutSelected,
     paste: pasteClipboard,
+    selectAll,
   });
   actions.current = {
     save: handleSave,
@@ -294,6 +405,7 @@ export default function App() {
     copy: copySelected,
     cut: cutSelected,
     paste: pasteClipboard,
+    selectAll,
   };
 
   useEffect(() => {
@@ -334,6 +446,11 @@ export default function App() {
         void actions.current.paste();
         return;
       }
+      if (mod && event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        actions.current.selectAll();
+        return;
+      }
 
       const state = useModelStore.getState();
       if (mod && event.key.toLowerCase() === "z") {
@@ -358,6 +475,7 @@ export default function App() {
   }, []);
 
   const hasSelection =
+    multiSelection.length > 0 ||
     selectedTableId !== null ||
     selectedRelationId !== null ||
     selectedNoteId !== null ||
@@ -365,6 +483,7 @@ export default function App() {
     selectedRegionId !== null;
 
   const canCopy =
+    multiSelection.length > 0 ||
     selectedTableId !== null ||
     selectedNoteId !== null ||
     selectedImageId !== null ||
@@ -481,7 +600,12 @@ export default function App() {
           onClick: deleteSelected,
           enabled: hasSelection,
         },
-        { label: "Select All", enabled: false },
+        {
+          label: "Select All",
+          shortcut: "Ctrl+A",
+          onClick: selectAll,
+          enabled: !!loaded,
+        },
         { separator: true },
         { label: "Center Model", enabled: false },
       ],

@@ -92,8 +92,8 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Table Prefix / is n:m | OK | editor + prefixo aplicado no SQL (com override de região) |
 | Table Options / Advanced | OK | textarea Key=Value + mapeamento MySQL no SQL |
 | Undo/Redo, atalhos, excluir | OK | Ctrl+Z/Shift+Z/Y, Ctrl+S/O, Delete |
-| Copiar/cortar/colar | OK | objeto único via clipboard JSON (Ctrl+C/X/V) |
-| Multi-seleção / Select All | Ausente | — |
+| Copiar/cortar/colar | OK | objeto único ou múltiplo (seleção) via clipboard JSON (Ctrl+C/X/V) |
+| Multi-seleção / Select All | OK | Shift/Ctrl+clique no canvas; Ctrl+A |
 | Paletas (Datatypes/Model/Navigator), atalhos | Parcial | canvas tem zoom/minimap; falta paleta e atalhos |
 | Conexões de banco, sync, reverse engineering | Ausente | — |
 | Query mode (builder, grid, DML, BLOB) | Ausente | — |
@@ -115,7 +115,7 @@ Testes atuais: 23 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/
    EER/Traditional e grelha de páginas.
 3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m, override de
    região no SQL e Table Options/Advanced feitos.
-4. **Undo/redo**, atalhos e copiar/cortar/colar (objeto único) feitos; falta multi-seleção/Select All.
+4. **Undo/redo**, atalhos, copiar/cortar/colar e multi-seleção/Select All feitos.
 5. **Atalhos** principais: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Delete` (feito).
 
 ### P2 — banco de dados

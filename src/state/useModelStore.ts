@@ -30,12 +30,15 @@ interface ModelState extends Selection {
   past: Model[];
   future: Model[];
   display: DisplayOptions;
+  multiSelection: string[];
   setLoaded: (loaded: LoadedModel) => void;
   updateModel: (model: Model) => void;
   undo: () => void;
   redo: () => void;
   markSaved: (xml: string) => void;
   updateDisplay: (patch: Partial<DisplayOptions>) => void;
+  setMultiSelection: (ids: string[]) => void;
+  toggleMultiSelection: (id: string) => void;
   selectTable: (id: number | null) => void;
   selectRelation: (id: number | null) => void;
   selectNote: (id: number | null) => void;
@@ -62,6 +65,7 @@ export const useModelStore = create<ModelState>((set) => ({
   past: [],
   future: [],
   display: defaultDisplay,
+  multiSelection: [],
   ...noSelection,
   setLoaded: (loaded) =>
     set({
@@ -70,6 +74,7 @@ export const useModelStore = create<ModelState>((set) => ({
       error: null,
       past: [],
       future: [],
+      multiSelection: [],
       ...noSelection,
     }),
   updateModel: (model) =>
@@ -122,6 +127,13 @@ export const useModelStore = create<ModelState>((set) => ({
     ),
   updateDisplay: (patch) =>
     set((state) => ({ display: { ...state.display, ...patch } })),
+  setMultiSelection: (ids) => set({ multiSelection: ids }),
+  toggleMultiSelection: (id) =>
+    set((state) => ({
+      multiSelection: state.multiSelection.includes(id)
+        ? state.multiSelection.filter((x) => x !== id)
+        : [...state.multiSelection, id],
+    })),
   selectTable: (id) => set({ ...noSelection, selectedTableId: id }),
   selectRelation: (id) => set({ ...noSelection, selectedRelationId: id }),
   selectNote: (id) => set({ ...noSelection, selectedNoteId: id }),
@@ -135,6 +147,7 @@ export const useModelStore = create<ModelState>((set) => ({
       error: null,
       past: [],
       future: [],
+      multiSelection: [],
       ...noSelection,
     }),
 }));
