@@ -119,7 +119,8 @@ A cada conjunto de alterações:
 2. Rode os testes/builds e faça **commit + push** para `origin main`.
 3. Crie uma **nova tag anotada** `vX.Y.Z` e envie (`git push origin vX.Y.Z`).
 4. Publique um **GitHub Release** com notas e artefatos (`.deb`, `.rpm`, `.AppImage`,
-   `tar.gz` do pacman e o binário `dbdrust`) via `gh release create`.
+   `tar.gz` do pacman, `dbdrust` no Linux, e `.msi`/`.exe` no Windows) via `gh release create`
+   ou pelo workflow `Release` (`.github/workflows/release.yml`, disparado por tag `v*`).
 
 ## Estado atual
 
