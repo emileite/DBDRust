@@ -153,3 +153,26 @@ fn standard_inserts_follow_the_option() {
     let without = generate_sql(&model, &without_opts);
     assert!(!without.contains("INSERT INTO product"));
 }
+
+#[test]
+fn table_prefix_is_applied_to_sql() {
+    let mut model = load("order.xml");
+    assert_eq!(model.table_prefixes.len(), 3);
+    let product = model
+        .tables
+        .iter_mut()
+        .find(|t| t.name == "product")
+        .expect("product");
+    product.table_prefix = 1; // "OnlineStore"
+
+    let sql = generate_sql(&model, &opts(Dialect::MySql, ScriptMode::Creates));
+    assert!(sql.contains("CREATE TABLE OnlineStore.product ("));
+}
+
+#[test]
+fn region_table_type_override_is_applied() {
+    let model = load("order.xml");
+    let sql = generate_sql(&model, &opts(Dialect::MySql, ScriptMode::Creates));
+    // SystemTables region sets OverwriteTableType=1 / TableType=1 (InnoDB).
+    assert!(sql.contains("ENGINE=InnoDB"));
+}

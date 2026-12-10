@@ -39,6 +39,8 @@ fn apply_model_persists_table_rename_and_new_table() {
         x: 10.0,
         y: 20.0,
         table_type: 0,
+        table_prefix: 0,
+        nm_table: false,
         temporary: false,
         comments: String::new(),
         standard_inserts: String::new(),

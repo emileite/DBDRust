@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 
 use crate::model::{
-    Column, Index, Model, Relation, Table, IK_FULLTEXT, IK_INDEX, IK_PRIMARY, IK_UNIQUE,
+    Column, Index, Model, Region, Relation, Table, IK_FULLTEXT, IK_INDEX, IK_PRIMARY, IK_UNIQUE,
 };
 
 /// Target database of the export.
@@ -177,8 +177,48 @@ fn quote(ident: &str, model: &Model, opts: &ExportOptions) -> String {
     }
 }
 
+/// The most specific region whose rectangle contains the table's top-left corner.
+fn region_for_table<'a>(table: &Table, model: &'a Model) -> Option<&'a Region> {
+    model
+        .regions
+        .iter()
+        .filter(|r| {
+            table.x >= r.x
+                && table.x <= r.x + r.width
+                && table.y >= r.y
+                && table.y <= r.y + r.height
+        })
+        .min_by(|a, b| {
+            (a.width * a.height)
+                .partial_cmp(&(b.width * b.height))
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+}
+
+fn effective_table_type(table: &Table, model: &Model) -> i32 {
+    if let Some(region) = region_for_table(table, model) {
+        if region.overwrite_table_type {
+            return region.table_type;
+        }
+    }
+    table.table_type
+}
+
 fn table_name(table: &Table, model: &Model, opts: &ExportOptions) -> String {
-    quote(&table.name, model, opts)
+    let name = quote(&table.name, model, opts);
+    let prefix_index = region_for_table(table, model)
+        .filter(|r| r.overwrite_table_prefix)
+        .map(|r| r.table_prefix)
+        .unwrap_or(table.table_prefix);
+    if prefix_index > 0 && (prefix_index as usize) < model.table_prefixes.len() {
+        format!(
+            "{}.{}",
+            quote(&model.table_prefixes[prefix_index as usize], model, opts),
+            name
+        )
+    } else {
+        name
+    }
 }
 
 fn drop_if_exists(opts: &ExportOptions) -> bool {
@@ -406,7 +446,7 @@ fn fk_sql(rel: &Relation, model: &Model, opts: &ExportOptions) -> String {
         .tables
         .iter()
         .find(|t| t.id == rel.src_table)
-        .map(|t| quote(&t.name, model, opts))
+        .map(|t| table_name(t, model, opts))
         .unwrap_or_default();
 
     let mut out = format!("{head}\n    REFERENCES {src_table}({srcs})");
@@ -495,7 +535,7 @@ fn create_table_sql(table: &Table, model: &Model, opts: &ExportOptions) -> Strin
 
     if opts.dialect == Dialect::MySql {
         if opts.table_options {
-            let engine = match table.table_type {
+            let engine = match effective_table_type(table, model) {
                 1 | 3 => Some("InnoDB"),
                 2 => Some("MEMORY"),
                 5 => Some("MERGE"),

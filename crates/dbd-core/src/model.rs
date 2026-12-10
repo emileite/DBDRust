@@ -273,6 +273,8 @@ pub struct Table {
     pub x: f64,
     pub y: f64,
     pub table_type: i32,
+    pub table_prefix: i32,
+    pub nm_table: bool,
     pub temporary: bool,
     pub comments: String,
     pub standard_inserts: String,
@@ -307,6 +309,8 @@ impl Table {
             x: attr_f64(el, "XPos", 0.0),
             y: attr_f64(el, "YPos", 0.0),
             table_type: attr_i32(el, "TableType", 0),
+            table_prefix: attr_i32(el, "TablePrefix", 0),
+            nm_table: attr_bool(el, "nmTable", false),
             temporary: attr_bool(el, "Temporary", false),
             comments: attr_string(el, "Comments"),
             standard_inserts: attr_string(el, "StandardInserts"),
@@ -482,6 +486,8 @@ impl Region {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Model {
     pub settings: GlobalSettings,
+    #[serde(default)]
+    pub table_prefixes: Vec<String>,
     pub datatypes: Vec<Datatype>,
     pub tables: Vec<Table>,
     pub relations: Vec<Relation>,
@@ -522,6 +528,14 @@ impl Model {
             })
             .unwrap_or_default();
 
+        let table_prefixes = find_container(root, "TABLEPREFIXES")
+            .map(|p| {
+                p.children_named("TABLEPREFIX")
+                    .map(|e| attr_string(e, "Name"))
+                    .collect()
+            })
+            .unwrap_or_default();
+
         let notes = find_container(root, "NOTES")
             .map(|n| n.children_named("NOTE").map(Note::from_element).collect())
             .unwrap_or_default();
@@ -544,6 +558,7 @@ impl Model {
 
         Self {
             settings,
+            table_prefixes,
             datatypes,
             tables,
             relations,
