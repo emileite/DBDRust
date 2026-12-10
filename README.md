@@ -81,8 +81,9 @@ serializá-lo de volta sem perda.
   gerar-FK e excluir. A aresta é selecionável no canvas.
 - **Índices**: adicionar/editar/remover índices por tabela (INDEX/UNIQUE/FULLTEXT) e marcar
   as colunas que os compõem. O `PRIMARY` é derivado das colunas PK.
-- **Standard Inserts**, **Table Type** (MyISAM/InnoDB/MEMORY/MERGE), **Table Prefix** e
-  **is n:m** no editor de tabela. Overrides de tipo/prefixo por região são aplicados no SQL.
+- **Standard Inserts**, **Table Type** (MyISAM/InnoDB/MEMORY/MERGE), **Table Prefix**,
+  **is n:m** e **Table Options** (MySQL) no editor de tabela. Overrides de tipo/prefixo por
+  região são aplicados no SQL.
 - **Opções de exibição** no canvas: nível de coluna (Entidade/PK/Atributos/Físico), mostrar
   índices e nomes de relação.
 - **Desfazer/Refazer** (histórico) e atalhos: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`,
@@ -94,7 +95,7 @@ serializá-lo de volta sem perda.
 > **Persistência:** *Salvar modelo* grava as edições — o backend regrava as seções `TABLES`,
 > `RELATIONS`, `NOTES`, `IMAGES` e `REGIONS` no XML carregado e preserva `SETTINGS`/datatypes
 > e dados de plugins. Salvar **sem** editar é lossless (round-trip). Após editar, atributos
-> por tabela ainda não modelados (ex.: Table Options/Advanced) não são preservados.
+> por tabela/relação que o modelo tipado ainda não representa podem não ser preservados.
 
 Validado com fixtures do projeto original:
 

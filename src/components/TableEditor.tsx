@@ -125,6 +125,17 @@ export default function TableEditor() {
         </div>
 
         <label className="field">
+          Table Options (MySQL)
+          <textarea
+            key={`to-${table.id}`}
+            rows={4}
+            defaultValue={table.table_options}
+            placeholder="Key=Value (one per line)"
+            onBlur={(e) => commitTable({ table_options: e.target.value })}
+          />
+        </label>
+
+        <label className="field">
           Standard Inserts
           <textarea
             key={`si-${table.id}`}

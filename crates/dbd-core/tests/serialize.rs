@@ -44,6 +44,7 @@ fn apply_model_persists_table_rename_and_new_table() {
         temporary: false,
         comments: String::new(),
         standard_inserts: String::new(),
+        table_options: String::new(),
         is_linked_object: false,
         columns: vec![dbd_core::Column {
             id: new_id + 1,
@@ -132,4 +133,17 @@ fn apply_model_preserves_regions() {
         .regions
         .iter()
         .all(|r| r.width > 0.0 && r.height > 0.0));
+}
+
+#[test]
+fn apply_model_preserves_table_options() {
+    let (mut doc, model) = load("order.xml");
+    let product = model.tables.iter().find(|t| t.name == "product").unwrap();
+    assert!(product.table_options.contains("NextAutoIncVal=100"));
+
+    apply_model(&mut doc, &model);
+    let reparsed = Document::parse(&doc.to_xml_string()).expect("re-parse");
+    let model2 = Model::from_document(&reparsed);
+    let product2 = model2.tables.iter().find(|t| t.name == "product").unwrap();
+    assert!(product2.table_options.contains("NextAutoIncVal=100"));
 }

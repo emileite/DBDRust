@@ -467,6 +467,77 @@ fn fk_sql(rel: &Relation, model: &Model, opts: &ExportOptions) -> String {
     out
 }
 
+fn append_table_options(sql: &mut String, raw: &str, nl: &str) {
+    use std::collections::HashMap;
+    let mut map: HashMap<&str, &str> = HashMap::new();
+    for line in raw.split('\n') {
+        let line = line.trim_end_matches('\r').trim();
+        if let Some((key, value)) = line.split_once('=') {
+            map.insert(key.trim(), value.trim());
+        }
+    }
+    let get = |key: &str| map.get(key).copied().unwrap_or("");
+
+    let next_auto = get("NextAutoIncVal");
+    if !next_auto.is_empty() {
+        sql.push_str(&format!("{nl}AUTO_INCREMENT = {next_auto}"));
+    }
+    let avg_len = get("AverageRowLength");
+    if !avg_len.is_empty() {
+        sql.push_str(&format!("{nl}AVG_ROW_LENGTH = {avg_len}"));
+    }
+    let checksum = get("RowChecksum");
+    if !checksum.is_empty() && checksum != "0" {
+        sql.push_str(&format!("{nl}CHECKSUM = {checksum}"));
+    }
+    let max_rows = get("MaxRowNumber");
+    if !max_rows.is_empty() {
+        sql.push_str(&format!("{nl}MAX_ROWS = {max_rows}"));
+    }
+    let min_rows = get("MinRowNumber");
+    if !min_rows.is_empty() {
+        sql.push_str(&format!("{nl}MIN_ROWS = {min_rows}"));
+    }
+    let pack_keys = get("PackKeys");
+    if !pack_keys.is_empty() && pack_keys != "0" {
+        sql.push_str(&format!("{nl}PACK_KEYS = {pack_keys}"));
+    }
+    let password = get("TblPassword");
+    if !password.is_empty() {
+        sql.push_str(&format!("{nl}PASSWORD = \"{password}\""));
+    }
+    let delay = get("DelayKeyTblUpdates");
+    if !delay.is_empty() && delay != "0" {
+        sql.push_str(&format!("{nl}DELAY_KEY_WRITE = {delay}"));
+    }
+    match get("RowFormat") {
+        "1" => sql.push_str(&format!("{nl}ROW_FORMAT = dynamic")),
+        "2" => sql.push_str(&format!("{nl}ROW_FORMAT = fixed")),
+        "3" => sql.push_str(&format!("{nl}ROW_FORMAT = compressed")),
+        _ => {}
+    }
+    if get("UseRaid") == "1" {
+        if get("RaidType") == "0" {
+            sql.push_str(&format!("{nl}RAID_TYPE = STRIPED"));
+        }
+        let chunks = get("Chunks");
+        let chunk_size = get("ChunkSize");
+        if !chunks.is_empty() && !chunk_size.is_empty() {
+            sql.push_str(&format!(
+                "{nl}RAID_CHUNKS = {chunks} RAID_CHUNKSIZE = {chunk_size}"
+            ));
+        }
+    }
+    let data_dir = get("TblDataDir");
+    if !data_dir.is_empty() {
+        sql.push_str(&format!("{nl}DATA DIRECTORY = \"{data_dir}\""));
+    }
+    let index_dir = get("TblIndexDir");
+    if !index_dir.is_empty() {
+        sql.push_str(&format!("{nl}INDEX DIRECTORY = \"{index_dir}\""));
+    }
+}
+
 fn create_table_sql(table: &Table, model: &Model, opts: &ExportOptions) -> String {
     if table.columns.is_empty() {
         return String::new();
@@ -544,6 +615,7 @@ fn create_table_sql(table: &Table, model: &Model, opts: &ExportOptions) -> Strin
             if let Some(engine) = engine {
                 sql.push_str(&format!("{nl}ENGINE={engine}"));
             }
+            append_table_options(&mut sql, &table.table_options, nl);
         }
         if opts.output_comments {
             let comment = table.comments.replace(['\r', '\n'], " ");

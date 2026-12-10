@@ -67,6 +67,7 @@ export interface Table {
   temporary: boolean;
   comments: string;
   standard_inserts: string;
+  table_options: string;
   is_linked_object: boolean;
   columns: Column[];
   indices: Index[];

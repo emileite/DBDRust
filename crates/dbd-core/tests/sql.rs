@@ -176,3 +176,20 @@ fn region_table_type_override_is_applied() {
     // SystemTables region sets OverwriteTableType=1 / TableType=1 (InnoDB).
     assert!(sql.contains("ENGINE=InnoDB"));
 }
+
+#[test]
+fn mysql_table_options_are_exported() {
+    let model = load("order.xml");
+    let product = model.tables.iter().find(|t| t.name == "product").unwrap();
+    assert!(product.table_options.contains("NextAutoIncVal=100"));
+
+    let sql = generate_sql(&model, &opts(Dialect::MySql, ScriptMode::Creates));
+    assert!(sql.contains("AUTO_INCREMENT = 100"));
+    assert!(sql.contains("PASSWORD = \"theproducts123\""));
+    assert!(sql.contains("CHECKSUM = 1"));
+
+    let mut without_opts = opts(Dialect::MySql, ScriptMode::Creates);
+    without_opts.table_options = false;
+    let without = generate_sql(&model, &without_opts);
+    assert!(!without.contains("AUTO_INCREMENT = 100"));
+}

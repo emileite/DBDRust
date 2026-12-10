@@ -90,7 +90,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Regiões no canvas | OK | render/mover/editar/excluir/persistir; overwrite de TableType/Prefix aplicado na geração SQL |
 | Standard Inserts / Table Type | OK | editor + opção de SQL (parse/serialize/export) |
 | Table Prefix / is n:m | OK | editor + prefixo aplicado no SQL (com override de região) |
-| Table Options / Advanced | Ausente | - |
+| Table Options / Advanced | OK | textarea Key=Value + mapeamento MySQL no SQL |
 | Undo/Redo, atalhos, excluir | OK | Ctrl+Z/Shift+Z/Y, Ctrl+S/O, Delete |
 | Copiar/colar, multi-seleção | Ausente | — |
 | Paletas (Datatypes/Model/Navigator), atalhos | Parcial | canvas tem zoom/minimap; falta paleta e atalhos |
@@ -100,7 +100,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
 
-Testes atuais: 21 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 23 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -112,8 +112,8 @@ Testes atuais: 21 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/
    inclusive adicionar/substituir imagem por arquivo).
 2. **Opções de exibição**: níveis de coluna e mostrar índices/nomes (feito); falta notação
    EER/Traditional e grelha de páginas.
-3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m e override de
-   região no SQL feitos; faltam Table Options/Advanced.
+3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m, override de
+   região no SQL e Table Options/Advanced feitos.
 4. **Undo/redo** e atalhos feitos; faltam multi-seleção e copiar/colar (clipboard XML).
 5. **Atalhos** principais: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Delete` (feito).
 

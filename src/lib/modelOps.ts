@@ -108,6 +108,7 @@ export function createTable(model: Model, x = 80, y = 80): Model {
     temporary: false,
     comments: "",
     standard_inserts: "",
+    table_options: "",
     is_linked_object: false,
     columns: [column],
     indices: [
@@ -131,7 +132,7 @@ export function updateTable(
   patch: Partial<
     Pick<
       Table,
-      "name" | "comments" | "temporary" | "table_type" | "table_prefix" | "nm_table" | "standard_inserts"
+      "name" | "comments" | "temporary" | "table_type" | "table_prefix" | "nm_table" | "standard_inserts" | "table_options"
     >
   >,
 ): Model {

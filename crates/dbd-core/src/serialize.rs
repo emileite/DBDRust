@@ -129,6 +129,7 @@ fn table_element(table: &Table, order_pos: i32) -> Element {
             a_bool("Temporary", table.temporary),
             a_bool("UseStandardInserts", use_standard_inserts),
             a("StandardInserts", &table.standard_inserts),
+            a("TableOptions", &table.table_options),
             a("Comments", &table.comments),
             a("Collapsed", "0"),
             a_bool("IsLinkedObject", table.is_linked_object),
