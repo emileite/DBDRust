@@ -12,6 +12,7 @@ serde = { version = "1", features = ["derive"] }
 thiserror = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }
 base64 = "0.22"
+mysql = { version = "28", default-features = false, features = ["minimal-rust"] }
 
 [dev-dependencies]
 pretty_assertions = "1"

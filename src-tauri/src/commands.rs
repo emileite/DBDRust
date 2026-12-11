@@ -100,3 +100,23 @@ pub fn sync_sqlite(
 pub fn save_blob(path: String, data: String) -> Result<(), String> {
     dbd_core::save_blob_base64(&path, &data)
 }
+
+/// Executes a single SQL statement against MySQL.
+#[tauri::command]
+pub fn mysql_query(url: String, sql: String) -> Result<dbd_core::QueryResult, String> {
+    dbd_core::query_mysql(&url, &sql)
+}
+
+/// Reverse engineers a MySQL database into a model.
+#[tauri::command]
+pub fn mysql_reverse_engineer(url: String) -> Result<LoadedModel, String> {
+    let model = dbd_core::reverse_engineer_mysql(&url)
+        .map_err(|e| format!("reverse engineering MySQL: {e}"))?;
+    let doc = dbd_core::model_to_document(&model);
+    let summary = ModelSummary::from_model(&model, &doc);
+    Ok(LoadedModel {
+        summary,
+        model,
+        xml: doc.to_xml_string(),
+    })
+}

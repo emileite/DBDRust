@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Database, Play, Save, Trash2 } from "lucide-react";
-import { querySqlite, saveBlobFile } from "../lib/tauri";
+import { mysqlQuery, querySqlite, saveBlobFile } from "../lib/tauri";
 import {
   addQueryCommand,
   deleteQueryCommand,
@@ -12,9 +12,21 @@ import type { QueryResult } from "../types/query";
 interface Props {
   path: string | null;
   onPick: () => void;
+  mysqlUrl: string | null;
+  onPickMysql: () => void;
 }
 
-export default function QueryPanel({ path, onPick }: Props) {
+export default function QueryPanel({
+  path,
+  onPick,
+  mysqlUrl,
+  onPickMysql,
+}: Props) {
+  const [source, setSource] = useState<"sqlite" | "mysql">("sqlite");
+
+  useEffect(() => {
+    if (mysqlUrl) setSource("mysql");
+  }, [mysqlUrl]);
   const loaded = useModelStore((s) => s.loaded);
   const [sql, setSql] = useState(
     "SELECT name, type FROM sqlite_master ORDER BY name;",
@@ -87,14 +99,22 @@ export default function QueryPanel({ path, onPick }: Props) {
   }
 
   async function run() {
-    if (!path) {
+    if (source === "sqlite" && !path) {
       setError("Choose a SQLite database first.");
+      return;
+    }
+    if (source === "mysql" && !mysqlUrl) {
+      setError("Connect to MySQL first.");
       return;
     }
     setRunning(true);
     setError(null);
     try {
-      setResult(await querySqlite(path, sql));
+      const result =
+        source === "mysql"
+          ? await mysqlQuery(mysqlUrl!, sql)
+          : await querySqlite(path!, sql);
+      setResult(result);
       const state = useModelStore.getState();
       if (state.loaded && sql.trim()) {
         const model = state.loaded.model;
@@ -136,11 +156,31 @@ export default function QueryPanel({ path, onPick }: Props) {
     <section className="query-panel">
       <div className="query-toolbar">
         <strong>Query</strong>
-        <button onClick={onPick} title={path ?? undefined}>
-          <Database size={14} strokeWidth={1.75} />
-          {shortPath ?? "Choose SQLite database..."}
-        </button>
-        <span className="muted">{path ?? "no database selected"}</span>
+        <select
+          value={source}
+          onChange={(e) => setSource(e.target.value as "sqlite" | "mysql")}
+        >
+          <option value="sqlite">SQLite</option>
+          <option value="mysql">MySQL</option>
+        </select>
+        {source === "sqlite" ? (
+          <button onClick={onPick} title={path ?? undefined}>
+            <Database size={14} strokeWidth={1.75} />
+            {shortPath ?? "Choose SQLite database..."}
+          </button>
+        ) : (
+          <button onClick={onPickMysql} title={mysqlUrl ?? undefined}>
+            <Database size={14} strokeWidth={1.75} />
+            {mysqlUrl ? maskMysqlUrl(mysqlUrl) : "Connect MySQL..."}
+          </button>
+        )}
+        <span className="muted">
+          {source === "sqlite"
+            ? (path ?? "no database selected")
+            : mysqlUrl
+              ? "MySQL connected"
+              : "not connected"}
+        </span>
         <button onClick={saveCommand} title="Save SQL command">
           <Save size={14} strokeWidth={1.75} />
           Save
@@ -148,7 +188,7 @@ export default function QueryPanel({ path, onPick }: Props) {
         <button
           className="query-exec"
           onClick={run}
-          disabled={running || !path}
+          disabled={running || (source === "sqlite" ? !path : !mysqlUrl)}
         >
           <Play size={14} strokeWidth={1.75} />
           {running ? "Running..." : "Execute (F9)"}
@@ -328,6 +368,13 @@ export default function QueryPanel({ path, onPick }: Props) {
       )}
     </section>
   );
+}
+
+function maskMysqlUrl(url: string): string {
+  return url.replace(/^(mysql:\/\/)([^@]*)@/, (_match, protocol, credentials) => {
+    const user = credentials.split(":")[0];
+    return `${protocol}${user}@`;
+  });
 }
 
 function blobSize(dataUrl: string): number {

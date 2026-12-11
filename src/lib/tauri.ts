@@ -90,6 +90,16 @@ export function querySqlite(path: string, sql: string): Promise<QueryResult> {
   return invoke<QueryResult>("query_sqlite", { path, sql });
 }
 
+/** Executes a single SQL statement against a MySQL database. */
+export function mysqlQuery(url: string, sql: string): Promise<QueryResult> {
+  return invoke<QueryResult>("mysql_query", { url, sql });
+}
+
+/** Reverse engineers a MySQL database into a model. */
+export function mysqlReverseEngineer(url: string): Promise<LoadedModel> {
+  return invoke<LoadedModel>("mysql_reverse_engineer", { url });
+}
+
 /** Loads a model from an explicit path (useful for tests / recent files). */
 export function loadModel(path: string): Promise<LoadedModel> {
   return invoke<LoadedModel>("load_model", { path });

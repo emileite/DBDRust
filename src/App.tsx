@@ -6,6 +6,7 @@ import {
   openModelDialog,
   readClipboardText,
   pickSqliteFile,
+  mysqlReverseEngineer,
   reverseEngineerSqliteDialog,
   saveModelDialog,
   syncSqliteDialog,
@@ -35,6 +36,7 @@ import ModelPalette from "./components/ModelPalette";
 import DatatypesPalette from "./components/DatatypesPalette";
 import InfoPalette from "./components/InfoPalette";
 import QueryPanel from "./components/QueryPanel";
+import MysqlConnectionDialog from "./components/MysqlConnectionDialog";
 import StatusBar from "./components/StatusBar";
 import DiagramCanvas from "./components/DiagramCanvas";
 import TableEditor from "./components/TableEditor";
@@ -131,6 +133,10 @@ export default function App() {
   const [showDatatypesPalette, setShowDatatypesPalette] = useState(false);
   const [showInfoPalette, setShowInfoPalette] = useState(false);
   const [sqlitePath, setSqlitePath] = useState<string | null>(null);
+  const [mysqlUrl, setMysqlUrl] = useState<string | null>(null);
+  const [mysqlDialog, setMysqlDialog] = useState<"connect" | "reverse" | null>(
+    null,
+  );
   const [showAbout, setShowAbout] = useState(false);
 
   async function handleOpen() {
@@ -193,6 +199,27 @@ export default function App() {
       setError(String(e));
     } finally {
       setBusy(false);
+    }
+  }
+
+  function handleMysqlConnect(url: string) {
+    setMysqlUrl(url);
+    setSaveInfo("Connected to MySQL.");
+    setMysqlDialog(null);
+  }
+
+  async function handleMysqlReverse(url: string) {
+    setBusy(true);
+    setSaveInfo(null);
+    try {
+      const result = await mysqlReverseEngineer(url);
+      setLoaded(result);
+      setMysqlUrl(url);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+      setMysqlDialog(null);
     }
   }
 
@@ -770,6 +797,16 @@ export default function App() {
           onClick: handleReverseEngineering,
           enabled: !busy,
         },
+        {
+          label: "Connect to MySQL...",
+          onClick: () => setMysqlDialog("connect"),
+          enabled: !busy,
+        },
+        {
+          label: "Reverse Engineering (MySQL)...",
+          onClick: () => setMysqlDialog("reverse"),
+          enabled: !busy,
+        },
       ],
     },
     {
@@ -928,7 +965,12 @@ export default function App() {
           </div>
 
           {workMode === "query" && (
-            <QueryPanel path={sqlitePath} onPick={handlePickSqlite} />
+            <QueryPanel
+              path={sqlitePath}
+              onPick={handlePickSqlite}
+              mysqlUrl={mysqlUrl}
+              onPickMysql={() => setMysqlDialog("connect")}
+            />
           )}
 
           <StatusBar summary={summary} dirty={dirty} />
@@ -943,6 +985,20 @@ export default function App() {
         />
       )}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
+
+      {mysqlDialog && (
+        <MysqlConnectionDialog
+          title={
+            mysqlDialog === "reverse"
+              ? "Reverse Engineering (MySQL)"
+              : "MySQL connection"
+          }
+          onConnect={
+            mysqlDialog === "reverse" ? handleMysqlReverse : handleMysqlConnect
+          }
+          onClose={() => setMysqlDialog(null)}
+        />
+      )}
     </div>
   );
 }

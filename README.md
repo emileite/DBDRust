@@ -95,10 +95,13 @@ serializá-lo de volta sem perda.
   adicionar/substituir imagem por arquivo, excluir e persistir no XML.
 - **Engenharia reversa SQLite**: *Database → Reverse Engineering...* lê tabelas, colunas, PK,
   FKs, índices e defaults de um arquivo `.sqlite` e monta o modelo.
-- **Query mode (SQLite)**: *Display → Query Mode* (`Ctrl+Tab`), escolha um arquivo SQLite,
-  edite/execute SQL (`F9`), veja o grid de resultados, execute DML (INSERT/UPDATE/DELETE),
-  guarde comandos/histórico (persistidos no XML), use o **query builder** (arraste tabelas para
-  gerar `SELECT`/`JOIN`) e visualize/salve **BLOBs**.
+- **MySQL** (*Database → Connect to MySQL...* / *Reverse Engineering (MySQL)...*): conexão por
+  URL e engenharia reversa via `information_schema`; Query mode com fonte MySQL. *Não validado
+  em servidor real no ambiente de desenvolvimento.*
+- **Query mode**: *Display → Query Mode* (`Ctrl+Tab`); fonte **SQLite** (arquivo) ou **MySQL**
+  (conexão). Escolha a fonte, edite/execute SQL (`F9`), grid de resultados, DML,
+  comandos/histórico (persistidos no XML), **query builder** (arraste tabelas para gerar
+  `SELECT`/`JOIN`) e viewer/save de **BLOBs**.
 - **Sincronização SQLite** (*Database → Database Synchronisation...*): cria tabelas/colunas
   ausentes; opção **Synchronise (drop extra tables)...** remove tabelas fora do modelo (com
   confirmação).

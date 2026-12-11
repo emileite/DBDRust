@@ -99,7 +99,9 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Paleta Navigator / Info | OK | painel de info (contagens/seleção) + minimap/zoom no canvas |
 | Engenharia reversa SQLite | OK | via PRAGMA (tabelas, colunas, PK, FK, índices) |
 | Sincronização SQLite | Parcial | cria tabelas/colunas e opção de dropar tabelas extras; sem alterar colunas/tipos |
-| Conexões de banco, sync MySQL, reverse MySQL/ODBC | Ausente | — |
+| Engenharia reversa MySQL | OK (não validado) | via information_schema; sem teste automático/servidor |
+| Query mode MySQL | OK (não validado) | conexão por URL, execução e grid |
+| Gerenciador de conexões / sync MySQL / ODBC | Ausente | — |
 | Query mode (SQLite) | Parcial | editor, execução, grid, DML, comandos/histórico, builder e BLOB viewer/save; faltam edição de BLOB e MySQL |
 | Plugins, PDF/impressão, exportar imagem | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
@@ -125,11 +127,11 @@ Testes atuais: 30 (roundtrip, sql, serialize, reverse, query, sync) cobrindo `or
 **P1 concluído.**
 
 ### P2 — banco de dados
-6. **Engenharia reversa SQLite** feita; faltam **conexões** (SQLite/MySQL) e engenharia reversa
-   MySQL/ODBC.
+6. **Engenharia reversa SQLite e MySQL** (MySQL não validada) feitas; faltam gerenciador de
+   conexões e engenharia reversa ODBC.
 7. **Sincronização SQLite** (aditiva + drop opcional) feita; faltam alterações de colunas e MySQL.
 8. **Query mode SQLite** (editor + grid + DML + comandos/histórico + builder + BLOB viewer/save)
-   feito; faltam edição de BLOB e MySQL.
+   e **Query mode MySQL** (não validado) feitos; falta edição de BLOB.
 
 ### P3 — extras
 9. Plugins (HTML Report, DataImporter, SimpleWebFront).

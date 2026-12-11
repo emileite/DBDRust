@@ -1425,3 +1425,35 @@ code {
   color: #f8fafc;
   cursor: pointer;
 }
+
+/* ---- MySQL connection dialog ---- */
+.mysql-modal {
+  width: 400px;
+}
+
+.mysql-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.mysql-row {
+  display: flex;
+  gap: 8px;
+}
+
+.mysql-row .field {
+  flex: 1;
+}
+
+.mysql-connect {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 6px 14px;
+  border: 1px solid #1d4ed8;
+  border-radius: 5px;
+  background: #1d4ed8;
+  color: #fff;
+  cursor: pointer;
+}
