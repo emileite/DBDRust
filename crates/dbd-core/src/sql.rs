@@ -178,6 +178,30 @@ fn quote(ident: &str, model: &Model, opts: &ExportOptions) -> String {
 }
 
 /// The most specific region whose rectangle contains the table's top-left corner.
+/// Generates the `CREATE TABLE` statement (plus portable indexes) for one table.
+pub fn generate_create_table(model: &Model, table: &Table, opts: &ExportOptions) -> Option<String> {
+    let sql = create_table_sql(table, model, opts);
+    if sql.is_empty() {
+        None
+    } else {
+        Some(sql)
+    }
+}
+
+/// Generates `ALTER TABLE ... ADD COLUMN ...` for one column.
+pub fn generate_add_column(
+    model: &Model,
+    table: &Table,
+    column: &Column,
+    opts: &ExportOptions,
+) -> String {
+    format!(
+        "ALTER TABLE {} ADD COLUMN {};",
+        table_name(table, model, opts),
+        column_def(table, column, model, opts)
+    )
+}
+
 fn region_for_table<'a>(table: &Table, model: &'a Model) -> Option<&'a Region> {
     model
         .regions

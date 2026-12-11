@@ -84,3 +84,9 @@ pub fn reverse_engineer_sqlite(path: String) -> Result<LoadedModel, String> {
 pub fn query_sqlite(path: String, sql: String) -> Result<dbd_core::QueryResult, String> {
     dbd_core::query_sqlite(&path, &sql)
 }
+
+/// Synchronises the model with a SQLite database (additive: create tables/columns).
+#[tauri::command]
+pub fn sync_sqlite(path: String, model: Model) -> Result<dbd_core::SyncReport, String> {
+    dbd_core::sync_sqlite(&path, &model)
+}

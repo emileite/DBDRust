@@ -3,7 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import type { LoadedModel, Model } from "../types/model";
 import type { ExportOptions } from "../types/export";
-import type { QueryResult } from "../types/query";
+import type { QueryResult, SyncReport } from "../types/query";
 
 /** Opens the native file picker and loads a DBDesigner XML model. */
 export async function openModelDialog(): Promise<LoadedModel | null> {
@@ -44,6 +44,16 @@ export async function pickSqliteFile(): Promise<string | null> {
     return null;
   }
   return selected;
+}
+
+/** Picks a SQLite database and synchronises the model into it (additive). */
+export async function syncSqliteDialog(
+  model: Model,
+): Promise<{ path: string; report: SyncReport } | null> {
+  const path = await pickSqliteFile();
+  if (!path) return null;
+  const report = await invoke<SyncReport>("sync_sqlite", { path, model });
+  return { path, report };
 }
 
 /** Executes a single SQL statement against a SQLite database. */

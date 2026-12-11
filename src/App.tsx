@@ -7,6 +7,7 @@ import {
   pickSqliteFile,
   reverseEngineerSqliteDialog,
   saveModelDialog,
+  syncSqliteDialog,
 } from "./lib/tauri";
 import {
   createImage,
@@ -162,6 +163,31 @@ export default function App() {
       }
     } catch (e) {
       setError(String(e));
+    }
+  }
+
+  async function handleSync() {
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    setBusy(true);
+    setSaveInfo(null);
+    try {
+      const result = await syncSqliteDialog(state.loaded.model);
+      if (result) {
+        const { report } = result;
+        const warnings =
+          report.warnings.length > 0
+            ? ` Warnings: ${report.warnings.join("; ")}`
+            : "";
+        setSaveInfo(
+          `Synchronised ${result.path}: ${report.tables_created} table(s) created, ` +
+            `${report.columns_added} column(s) added.${warnings}`,
+        );
+      }
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -724,7 +750,11 @@ export default function App() {
         { label: "Connect to Database...", enabled: false },
         { label: "Disconnect from Database", enabled: false },
         { separator: true },
-        { label: "Database Synchronisation...", enabled: false },
+        {
+          label: "Database Synchronisation...",
+          onClick: handleSync,
+          enabled: !!loaded && !busy,
+        },
         {
           label: "Reverse Engineering...",
           onClick: handleReverseEngineering,

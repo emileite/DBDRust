@@ -98,6 +98,8 @@ serializá-lo de volta sem perda.
 - **Query mode (SQLite)**: *Display → Query Mode* (`Ctrl+Tab`), escolha um arquivo SQLite,
   edite/execute SQL (`F9`), veja o grid de resultados, execute DML (INSERT/UPDATE/DELETE) e
   guarde comandos/histórico (persistidos no XML do modelo).
+- **Sincronização SQLite** (*Database → Database Synchronisation...*): aditiva — cria tabelas
+  e colunas ausentes no banco a partir do modelo.
 - **Paleta Datatypes**: listar, criar, editar (nome, tipo físico, parâmetros, opções) e excluir
   tipos; as edições são persistidas no XML e usadas pelo Table Editor e pela geração SQL.
 - O SQL é regenerado a cada alteração.
