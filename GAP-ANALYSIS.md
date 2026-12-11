@@ -99,12 +99,12 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Paleta Navigator / Info | OK | painel de info (contagens/seleção) + minimap/zoom no canvas |
 | Engenharia reversa SQLite | OK | via PRAGMA (tabelas, colunas, PK, FK, índices) |
 | Conexões de banco, sync, reverse MySQL/ODBC | Ausente | — |
-| Query mode (builder, grid, DML, BLOB) | Ausente | — |
+| Query mode (SQLite) | Parcial | editor SQL, execução (F9), grid e DML; faltam builder/histórico/BLOB e MySQL |
 | Plugins, PDF/impressão, exportar imagem | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
 
-Testes atuais: 26 (roundtrip, sql, serialize, reverse) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 27 (roundtrip, sql, serialize, reverse, query) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -127,7 +127,7 @@ Testes atuais: 26 (roundtrip, sql, serialize, reverse) cobrindo `order.xml` (14/
 6. **Engenharia reversa SQLite** feita; faltam **conexões** (SQLite/MySQL) e engenharia reversa
    MySQL/ODBC.
 7. **Sincronização** modelo ↔ banco.
-8. **Query mode** (builder, SQL editor, grid editável, DML, histórico).
+8. **Query mode SQLite** (editor + grid + DML) feito; faltam builder, histórico, BLOB e MySQL.
 
 ### P3 — extras
 9. Plugins (HTML Report, DataImporter, SimpleWebFront).

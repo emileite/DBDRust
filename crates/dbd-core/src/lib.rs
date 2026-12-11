@@ -4,6 +4,7 @@
 //! XML format plus a typed [`Model`] view on top of it.
 
 pub mod model;
+pub mod query;
 pub mod reverse;
 pub mod serialize;
 pub mod sql;
@@ -13,6 +14,7 @@ pub use model::{
     Column, Datatype, GlobalSettings, ImageObj, Index, IndexColumn, Model, ModelSummary, Note,
     Region, Relation, Table,
 };
+pub use query::{query_sqlite, QueryResult};
 pub use reverse::reverse_engineer_sqlite;
 pub use serialize::{apply_model, model_to_document};
 pub use sql::{generate_sql, Dialect, ExportOptions, ScriptMode};

@@ -3,6 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import type { LoadedModel, Model } from "../types/model";
 import type { ExportOptions } from "../types/export";
+import type { QueryResult } from "../types/query";
 
 /** Opens the native file picker and loads a DBDesigner XML model. */
 export async function openModelDialog(): Promise<LoadedModel | null> {
@@ -30,6 +31,24 @@ export async function reverseEngineerSqliteDialog(): Promise<LoadedModel | null>
     return null;
   }
   return invoke<LoadedModel>("reverse_engineer_sqlite", { path: selected });
+}
+
+/** Opens a SQLite database file (for Query mode). */
+export async function pickSqliteFile(): Promise<string | null> {
+  const selected = await open({
+    multiple: false,
+    directory: false,
+    filters: [{ name: "SQLite database", extensions: ["db", "sqlite", "sqlite3"] }],
+  });
+  if (selected === null || Array.isArray(selected)) {
+    return null;
+  }
+  return selected;
+}
+
+/** Executes a single SQL statement against a SQLite database. */
+export function querySqlite(path: string, sql: string): Promise<QueryResult> {
+  return invoke<QueryResult>("query_sqlite", { path, sql });
 }
 
 /** Loads a model from an explicit path (useful for tests / recent files). */

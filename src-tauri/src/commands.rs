@@ -78,3 +78,9 @@ pub fn reverse_engineer_sqlite(path: String) -> Result<LoadedModel, String> {
         xml: doc.to_xml_string(),
     })
 }
+
+/// Executes a single SQL statement against a SQLite database.
+#[tauri::command]
+pub fn query_sqlite(path: String, sql: String) -> Result<dbd_core::QueryResult, String> {
+    dbd_core::query_sqlite(&path, &sql)
+}

@@ -149,6 +149,7 @@ A cada conjunto de alterações:
   e notas/imagens/regiões no canvas (render/mover/editar/adicionar/substituir/excluir/persistir),
   notação (EER/EER [1,n]/Traditional/Crow's Foot), paleta/editor de datatypes, Navigator/Info e
   ferramentas de relação (1:1/1:n/n:m). **P1 concluído.**
-  P2 iniciado: engenharia reversa SQLite feita; faltam conexões/sync/Query mode.
+  P2 iniciado: engenharia reversa SQLite e Query mode (SQLite: editor + grid + DML) feitos;
+  faltam conexões, sync, builder/histórico/BLOB e MySQL.
   P3 (plugins,
   PDF/impressão, multi-documentos, Oracle/SQL Server) ainda não iniciados.

@@ -4,6 +4,7 @@ import {
   copyText,
   openModelDialog,
   readClipboardText,
+  pickSqliteFile,
   reverseEngineerSqliteDialog,
   saveModelDialog,
 } from "./lib/tauri";
@@ -31,6 +32,7 @@ import ToolsPalette from "./components/ToolsPalette";
 import ModelPalette from "./components/ModelPalette";
 import DatatypesPalette from "./components/DatatypesPalette";
 import InfoPalette from "./components/InfoPalette";
+import QueryPanel from "./components/QueryPanel";
 import StatusBar from "./components/StatusBar";
 import DiagramCanvas from "./components/DiagramCanvas";
 import TableEditor from "./components/TableEditor";
@@ -108,6 +110,8 @@ export default function App() {
     viewport,
     activeRelationKind,
     setActiveRelationKind,
+    workMode,
+    setWorkMode,
     setLoaded,
     markSaved,
     undo,
@@ -124,6 +128,7 @@ export default function App() {
   const [showModelPalette, setShowModelPalette] = useState(true);
   const [showDatatypesPalette, setShowDatatypesPalette] = useState(false);
   const [showInfoPalette, setShowInfoPalette] = useState(false);
+  const [sqlitePath, setSqlitePath] = useState<string | null>(null);
   const [showAbout, setShowAbout] = useState(false);
 
   async function handleOpen() {
@@ -170,6 +175,15 @@ export default function App() {
       setError(String(e));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handlePickSqlite() {
+    try {
+      const selected = await pickSqliteFile();
+      if (selected) setSqlitePath(selected);
+    } catch (e) {
+      setError(String(e));
     }
   }
 
@@ -454,6 +468,15 @@ export default function App() {
       }
       if (typing) return;
 
+      if (mod && event.key === "Tab" && !event.shiftKey) {
+        event.preventDefault();
+        const state = useModelStore.getState();
+        if (state.loaded) {
+          state.setWorkMode(state.workMode === "design" ? "query" : "design");
+        }
+        return;
+      }
+
       if (mod && event.key.toLowerCase() === "c") {
         event.preventDefault();
         void actions.current.copy();
@@ -640,8 +663,16 @@ export default function App() {
     {
       label: "Display",
       items: [
-        { label: "Design Mode", checked: true, enabled: false },
-        { label: "Query Mode", enabled: false },
+        {
+          label: "Design Mode",
+          checked: workMode === "design",
+          onClick: () => setWorkMode("design"),
+        },
+        {
+          label: "Query Mode",
+          checked: workMode === "query",
+          onClick: () => setWorkMode("query"),
+        },
         { separator: true },
         {
           label: "Notation",
@@ -855,6 +886,10 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          {workMode === "query" && (
+            <QueryPanel path={sqlitePath} onPick={handlePickSqlite} />
+          )}
 
           <StatusBar summary={summary} dirty={dirty} />
         </div>

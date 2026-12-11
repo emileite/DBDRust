@@ -3,6 +3,7 @@ import type { LoadedModel, Model } from "../types/model";
 
 export type ColumnLevel = "entity" | "pk" | "attribute" | "physical";
 export type Notation = "eer" | "eer_intervals" | "traditional" | "crowsfoot";
+export type WorkMode = "design" | "query";
 
 export interface DisplayOptions {
   columnLevel: ColumnLevel;
@@ -45,6 +46,7 @@ interface ModelState extends Selection {
   multiSelection: string[];
   viewport: ViewportActions | null;
   activeRelationKind: number;
+  workMode: WorkMode;
   setLoaded: (loaded: LoadedModel) => void;
   updateModel: (model: Model) => void;
   undo: () => void;
@@ -55,6 +57,7 @@ interface ModelState extends Selection {
   toggleMultiSelection: (id: string) => void;
   setViewport: (viewport: ViewportActions) => void;
   setActiveRelationKind: (kind: number) => void;
+  setWorkMode: (mode: WorkMode) => void;
   selectTable: (id: number | null) => void;
   selectRelation: (id: number | null) => void;
   selectNote: (id: number | null) => void;
@@ -86,6 +89,7 @@ export const useModelStore = create<ModelState>((set) => ({
   multiSelection: [],
   viewport: null,
   activeRelationKind: 1,
+  workMode: "design",
   ...noSelection,
   setLoaded: (loaded) =>
     set({
@@ -156,6 +160,7 @@ export const useModelStore = create<ModelState>((set) => ({
     })),
   setViewport: (viewport) => set({ viewport }),
   setActiveRelationKind: (kind) => set({ activeRelationKind: kind }),
+  setWorkMode: (mode) => set({ workMode: mode }),
   selectTable: (id) => set({ ...noSelection, selectedTableId: id }),
   selectRelation: (id) => set({ ...noSelection, selectedRelationId: id }),
   selectNote: (id) => set({ ...noSelection, selectedNoteId: id }),
@@ -171,6 +176,7 @@ export const useModelStore = create<ModelState>((set) => ({
       past: [],
       future: [],
       multiSelection: [],
+      workMode: "design",
       ...noSelection,
     }),
 }));
