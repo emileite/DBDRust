@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useModelStore, type ColumnLevel } from "./state/useModelStore";
 import {
+  confirmDropExtraTables,
   copyText,
   openModelDialog,
   readClipboardText,
@@ -166,13 +167,17 @@ export default function App() {
     }
   }
 
-  async function handleSync() {
+  async function handleSync(dropExtra = false) {
     const state = useModelStore.getState();
     if (!state.loaded) return;
+    if (dropExtra) {
+      const confirmed = await confirmDropExtraTables();
+      if (!confirmed) return;
+    }
     setBusy(true);
     setSaveInfo(null);
     try {
-      const result = await syncSqliteDialog(state.loaded.model);
+      const result = await syncSqliteDialog(state.loaded.model, dropExtra);
       if (result) {
         const { report } = result;
         const warnings =
@@ -181,7 +186,7 @@ export default function App() {
             : "";
         setSaveInfo(
           `Synchronised ${result.path}: ${report.tables_created} table(s) created, ` +
-            `${report.columns_added} column(s) added.${warnings}`,
+            `${report.tables_dropped} dropped, ${report.columns_added} column(s) added.${warnings}`,
         );
       }
     } catch (e) {
@@ -752,7 +757,12 @@ export default function App() {
         { separator: true },
         {
           label: "Database Synchronisation...",
-          onClick: handleSync,
+          onClick: () => handleSync(false),
+          enabled: !!loaded && !busy,
+        },
+        {
+          label: "Synchronise (drop extra tables)...",
+          onClick: () => handleSync(true),
           enabled: !!loaded && !busy,
         },
         {

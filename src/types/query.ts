@@ -6,6 +6,7 @@ export interface QueryResult {
 
 export interface SyncReport {
   tables_created: number;
+  tables_dropped: number;
   columns_added: number;
   warnings: string[];
 }

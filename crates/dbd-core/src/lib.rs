@@ -15,7 +15,7 @@ pub use model::{
     Column, Datatype, GlobalSettings, ImageObj, Index, IndexColumn, Model, ModelSummary, Note,
     QueryCommand, Region, Relation, Table,
 };
-pub use query::{query_sqlite, QueryResult};
+pub use query::{query_sqlite, save_blob_base64, QueryResult};
 pub use reverse::reverse_engineer_sqlite;
 pub use serialize::{apply_model, model_to_document};
 pub use sql::{

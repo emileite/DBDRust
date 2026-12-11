@@ -85,8 +85,18 @@ pub fn query_sqlite(path: String, sql: String) -> Result<dbd_core::QueryResult, 
     dbd_core::query_sqlite(&path, &sql)
 }
 
-/// Synchronises the model with a SQLite database (additive: create tables/columns).
+/// Synchronises the model with a SQLite database (creates/alters; optional drops).
 #[tauri::command]
-pub fn sync_sqlite(path: String, model: Model) -> Result<dbd_core::SyncReport, String> {
-    dbd_core::sync_sqlite(&path, &model)
+pub fn sync_sqlite(
+    path: String,
+    model: Model,
+    drop_extra: bool,
+) -> Result<dbd_core::SyncReport, String> {
+    dbd_core::sync_sqlite(&path, &model, drop_extra)
+}
+
+/// Writes base64-encoded blob bytes to a file.
+#[tauri::command]
+pub fn save_blob(path: String, data: String) -> Result<(), String> {
+    dbd_core::save_blob_base64(&path, &data)
 }

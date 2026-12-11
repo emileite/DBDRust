@@ -11,6 +11,7 @@ use crate::sql::{generate_add_column, generate_create_table, Dialect, ExportOpti
 #[derive(Debug, Clone, Serialize)]
 pub struct SyncReport {
     pub tables_created: usize,
+    pub tables_dropped: usize,
     pub columns_added: usize,
     pub warnings: Vec<String>,
 }
@@ -23,7 +24,7 @@ fn quote_ident(name: &str) -> String {
 ///
 /// Creates missing tables and adds missing columns to existing tables. It never
 /// drops or alters existing columns; unsupported additions are reported as warnings.
-pub fn sync_sqlite(path: &str, model: &Model) -> Result<SyncReport, String> {
+pub fn sync_sqlite(path: &str, model: &Model, drop_extra: bool) -> Result<SyncReport, String> {
     let conn = Connection::open(path).map_err(|e| format!("open {path}: {e}"))?;
     let options = ExportOptions {
         dialect: Dialect::Sqlite,
@@ -34,6 +35,7 @@ pub fn sync_sqlite(path: &str, model: &Model) -> Result<SyncReport, String> {
 
     let mut report = SyncReport {
         tables_created: 0,
+        tables_dropped: 0,
         columns_added: 0,
         warnings: Vec::new(),
     };
@@ -51,6 +53,17 @@ pub fn sync_sqlite(path: &str, model: &Model) -> Result<SyncReport, String> {
         rows.collect::<Result<HashSet<_>, _>>()
             .map_err(|e| e.to_string())?
     };
+
+    if drop_extra {
+        let model_names: HashSet<&str> = model.tables.iter().map(|t| t.name.as_str()).collect();
+        for name in existing.iter() {
+            if !model_names.contains(name.as_str()) {
+                conn.execute(&format!("DROP TABLE {}", quote_ident(name)), [])
+                    .map_err(|e| format!("drop {name}: {e}"))?;
+                report.tables_dropped += 1;
+            }
+        }
+    }
 
     for table in &model.tables {
         if !existing.contains(&table.name) {

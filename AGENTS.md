@@ -150,7 +150,7 @@ A cada conjunto de alterações:
   notação (EER/EER [1,n]/Traditional/Crow's Foot), paleta/editor de datatypes, Navigator/Info e
   ferramentas de relação (1:1/1:n/n:m). **P1 concluído.**
   P2 iniciado: engenharia reversa SQLite, Query mode (SQLite: editor + grid + DML +
-  comandos/histórico + query builder), sincronização SQLite aditiva feitos; faltam
-  conexões, sync destrutivo/MySQL, BLOB e MySQL.
+  comandos/histórico + builder + BLOB viewer/save), sincronização SQLite aditiva/drop feitos;
+  faltam conexões/MySQL, edição de BLOB e sync MySQL.
   P3 (plugins,
   PDF/impressão, multi-documentos, Oracle/SQL Server) ainda não iniciados.

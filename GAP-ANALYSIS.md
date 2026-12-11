@@ -98,14 +98,14 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Paleta DB Model / Datatypes | OK | listar/criar/editar/excluir datatypes; paleta DB Model |
 | Paleta Navigator / Info | OK | painel de info (contagens/seleção) + minimap/zoom no canvas |
 | Engenharia reversa SQLite | OK | via PRAGMA (tabelas, colunas, PK, FK, índices) |
-| Sincronização SQLite | Parcial | aditiva: cria tabelas/colunas faltantes; sem drops/alterações |
+| Sincronização SQLite | Parcial | cria tabelas/colunas e opção de dropar tabelas extras; sem alterar colunas/tipos |
 | Conexões de banco, sync MySQL, reverse MySQL/ODBC | Ausente | — |
-| Query mode (SQLite) | Parcial | editor SQL, execução (F9), grid, DML, comandos/histórico e query builder (drag) ; faltam BLOB e MySQL |
+| Query mode (SQLite) | Parcial | editor, execução, grid, DML, comandos/histórico, builder e BLOB viewer/save; faltam edição de BLOB e MySQL |
 | Plugins, PDF/impressão, exportar imagem | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
 
-Testes atuais: 29 (roundtrip, sql, serialize, reverse, query, sync) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 30 (roundtrip, sql, serialize, reverse, query, sync) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -127,8 +127,9 @@ Testes atuais: 29 (roundtrip, sql, serialize, reverse, query, sync) cobrindo `or
 ### P2 — banco de dados
 6. **Engenharia reversa SQLite** feita; faltam **conexões** (SQLite/MySQL) e engenharia reversa
    MySQL/ODBC.
-7. **Sincronização SQLite** (aditiva) feita; faltam drops/alterações e MySQL.
-8. **Query mode SQLite** (editor + grid + DML + comandos/histórico + builder) feito; faltam BLOB e MySQL.
+7. **Sincronização SQLite** (aditiva + drop opcional) feita; faltam alterações de colunas e MySQL.
+8. **Query mode SQLite** (editor + grid + DML + comandos/histórico + builder + BLOB viewer/save)
+   feito; faltam edição de BLOB e MySQL.
 
 ### P3 — extras
 9. Plugins (HTML Report, DataImporter, SimpleWebFront).

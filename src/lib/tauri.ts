@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { open, save } from "@tauri-apps/plugin-dialog";
+import { confirm, open, save } from "@tauri-apps/plugin-dialog";
 import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import type { LoadedModel, Model } from "../types/model";
 import type { ExportOptions } from "../types/export";
@@ -46,14 +46,43 @@ export async function pickSqliteFile(): Promise<string | null> {
   return selected;
 }
 
-/** Picks a SQLite database and synchronises the model into it (additive). */
+/** Asks for confirmation before dropping extra tables during synchronisation. */
+export async function confirmDropExtraTables(): Promise<boolean> {
+  return confirm(
+    "Drop tables that are not present in the model? This cannot be undone.",
+    { title: "DBDRust - Synchronise", kind: "warning" },
+  );
+}
+
+/** Picks a SQLite database and synchronises the model into it. */
 export async function syncSqliteDialog(
   model: Model,
+  dropExtra: boolean,
 ): Promise<{ path: string; report: SyncReport } | null> {
   const path = await pickSqliteFile();
   if (!path) return null;
-  const report = await invoke<SyncReport>("sync_sqlite", { path, model });
+  const report = await invoke<SyncReport>("sync_sqlite", {
+    path,
+    model,
+    dropExtra,
+  });
   return { path, report };
+}
+
+/** Saves a data-URL blob (application/octet-stream, base64) to a file. */
+export async function saveBlobFile(dataUrl: string): Promise<string | null> {
+  const prefix = "data:application/octet-stream;base64,";
+  if (!dataUrl.startsWith(prefix)) return null;
+  const path = await save({
+    filters: [{ name: "Binary", extensions: ["bin"] }],
+    defaultPath: "blob.bin",
+  });
+  if (!path) return null;
+  await invoke<void>("save_blob", {
+    path,
+    data: dataUrl.slice(prefix.length),
+  });
+  return path;
 }
 
 /** Executes a single SQL statement against a SQLite database. */

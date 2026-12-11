@@ -1393,3 +1393,35 @@ code {
   font-size: 11px;
   cursor: pointer;
 }
+
+/* ---- BLOB viewer ---- */
+.blob-cell {
+  padding: 1px 6px;
+  border: 1px solid #93c5fd;
+  border-radius: 4px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.blob-modal {
+  width: 360px;
+}
+
+.blob-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.blob-body button {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border: 1px solid #475569;
+  border-radius: 5px;
+  background: #334155;
+  color: #f8fafc;
+  cursor: pointer;
+}

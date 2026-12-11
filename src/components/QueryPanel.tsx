@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Database, Play, Save, Trash2 } from "lucide-react";
-import { querySqlite } from "../lib/tauri";
+import { querySqlite, saveBlobFile } from "../lib/tauri";
 import {
   addQueryCommand,
   deleteQueryCommand,
@@ -22,6 +22,7 @@ export default function QueryPanel({ path, onPick }: Props) {
   const [result, setResult] = useState<QueryResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const [blobView, setBlobView] = useState<string | null>(null);
 
   const commands = loaded?.model.query_commands ?? [];
   const [builderTables, setBuilderTables] = useState<number[]>([]);
@@ -278,6 +279,15 @@ export default function QueryPanel({ path, onPick }: Props) {
                       <td key={cellIndex}>
                         {cell === null ? (
                           <span className="null">NULL</span>
+                        ) : cell.startsWith(
+                            "data:application/octet-stream;base64,",
+                          ) ? (
+                          <button
+                            className="blob-cell"
+                            onClick={() => setBlobView(cell)}
+                          >
+                            BLOB
+                          </button>
                         ) : (
                           cell
                         )}
@@ -294,6 +304,35 @@ export default function QueryPanel({ path, onPick }: Props) {
           <div className="muted">No results yet.</div>
         )}
       </div>
+
+      {blobView && (
+        <div className="modal-backdrop" onMouseDown={() => setBlobView(null)}>
+          <div
+            className="modal blob-modal"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <span>BLOB</span>
+              <button onClick={() => setBlobView(null)}>Close</button>
+            </div>
+            <div className="blob-body">
+              <p className="muted">
+                Binary data ({blobSize(blobView)} bytes)
+              </p>
+              <button onClick={() => void saveBlobFile(blobView)}>
+                Save BLOB...
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
+}
+
+function blobSize(dataUrl: string): number {
+  const prefix = "data:application/octet-stream;base64,";
+  const base64 = dataUrl.slice(prefix.length);
+  const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+  return Math.floor((base64.length * 3) / 4) - padding;
 }

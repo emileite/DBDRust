@@ -1,5 +1,6 @@
 //! Read/write SQL execution against SQLite databases.
 
+use base64::{engine::general_purpose::STANDARD, Engine as _};
 use rusqlite::types::ValueRef;
 use rusqlite::Connection;
 use serde::Serialize;
@@ -46,7 +47,10 @@ pub fn query_sqlite(path: &str, sql: &str) -> Result<QueryResult, String> {
                 ValueRef::Integer(number) => Some(number.to_string()),
                 ValueRef::Real(number) => Some(number.to_string()),
                 ValueRef::Text(text) => Some(String::from_utf8_lossy(text).to_string()),
-                ValueRef::Blob(blob) => Some(format!("<blob {} bytes>", blob.len())),
+                ValueRef::Blob(blob) => Some(format!(
+                    "data:application/octet-stream;base64,{}",
+                    STANDARD.encode(blob)
+                )),
             };
             values.push(cell);
         }
@@ -61,4 +65,12 @@ pub fn query_sqlite(path: &str, sql: &str) -> Result<QueryResult, String> {
         rows,
         rows_affected: 0,
     })
+}
+
+/// Decodes a base64 blob and writes it to `path`.
+pub fn save_blob_base64(path: &str, encoded: &str) -> Result<(), String> {
+    let bytes = STANDARD
+        .decode(encoded)
+        .map_err(|e| format!("decode blob: {e}"))?;
+    std::fs::write(path, bytes).map_err(|e| format!("write {path}: {e}"))
 }

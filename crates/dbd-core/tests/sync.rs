@@ -134,7 +134,7 @@ fn sync_creates_tables_and_columns() {
             .unwrap();
     }
 
-    let report = sync_sqlite(&path_str, &model()).expect("sync");
+    let report = sync_sqlite(&path_str, &model(), false).expect("sync");
     assert_eq!(report.tables_created, 1);
     assert_eq!(report.columns_added, 1);
     assert!(report.warnings.is_empty());
@@ -155,6 +155,37 @@ fn sync_creates_tables_and_columns() {
         )
         .unwrap();
     assert_eq!(has_t2, 1);
+
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn sync_drops_extra_tables_when_requested() {
+    let path = std::env::temp_dir().join(format!("dbdrust_syncdrop_{}.sqlite", std::process::id()));
+    let _ = std::fs::remove_file(&path);
+    let path_str = path.to_string_lossy().to_string();
+
+    {
+        let conn = Connection::open(&path_str).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE t1 (id INTEGER PRIMARY KEY);
+             CREATE TABLE extra (x INTEGER);",
+        )
+        .unwrap();
+    }
+
+    let report = sync_sqlite(&path_str, &model(), true).expect("sync");
+    assert_eq!(report.tables_dropped, 1);
+
+    let conn = Connection::open(&path_str).unwrap();
+    let extra: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='extra'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(extra, 0);
 
     let _ = std::fs::remove_file(&path);
 }
