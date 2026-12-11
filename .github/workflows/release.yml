@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
@@ -47,21 +47,8 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Build and attach to GitHub Release
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "DBDRust ${{ github.ref_name }}"
-          releaseBody: |
-            Release automática do DBDRust.
-
-            Inclui instaladores Linux (.deb/.rpm/AppImage) e Windows (.msi/.exe).
-
-            Projeto inspirado no DBDesigner 4 (fabFORCE) e baseado no DBDesigner Fork.
-          releaseDraft: false
-          prerelease: false
+      - name: Build Tauri bundles
+        run: npm run tauri build
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -72,3 +59,29 @@ jobs:
             src-tauri/target/release/dbdrust
             src-tauri/target/release/dbdrust.exe
           if-no-files-found: ignore
+
+  release:
+    name: publish
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: DBDRust ${{ github.ref_name }}
+          body: |
+            Release automática do DBDRust (Linux + Windows).
+
+            - Linux: `.deb`, `.rpm`, `.AppImage`, pacote Arch (`tar.gz`), binário `dbdrust`.
+            - Windows: `.msi`, `.exe` e binário `dbdrust.exe`.
+
+            Projeto inspirado no DBDesigner 4 (fabFORCE) e baseado no DBDesigner Fork.
+          files: artifacts/**
+          draft: false
+          prerelease: false
