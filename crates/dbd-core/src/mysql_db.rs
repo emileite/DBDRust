@@ -1,6 +1,6 @@
 //! MySQL reverse engineering and query execution.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use mysql::prelude::*;
@@ -8,6 +8,8 @@ use mysql::{Conn, Opts, Row, Value};
 
 use crate::model::{Column, Datatype, GlobalSettings, Index, IndexColumn, Model, Relation, Table};
 use crate::query::QueryResult;
+use crate::sql::{generate_add_column, generate_create_table, Dialect, ExportOptions, ScriptMode};
+use crate::sync::SyncReport;
 
 fn split_type(raw: &str) -> (String, String) {
     let raw = raw.trim();
@@ -388,4 +390,117 @@ pub fn reverse_engineer_mysql(url: &str) -> Result<Model, String> {
     }
 
     Ok(model)
+}
+
+/// Synchronises the model with a MySQL database (additive, optional drops).
+pub fn sync_mysql(url: &str, model: &Model, drop_extra: bool) -> Result<SyncReport, String> {
+    let mut conn = open(url)?;
+    let database: Option<String> = conn
+        .query_first("SELECT DATABASE()")
+        .map_err(|e| e.to_string())?;
+    let database = database.ok_or_else(|| "no database selected in the URL".to_string())?;
+
+    let options = ExportOptions {
+        dialect: Dialect::MySql,
+        mode: ScriptMode::Creates,
+        standard_inserts: false,
+        ..Default::default()
+    };
+
+    let mut report = SyncReport {
+        tables_created: 0,
+        tables_dropped: 0,
+        columns_added: 0,
+        warnings: Vec::new(),
+    };
+
+    let existing_rows = exec_rows(
+        &mut conn,
+        "SELECT TABLE_NAME FROM information_schema.TABLES \
+         WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE'",
+        (database.clone(),),
+    )?;
+    let mut existing: HashSet<String> = existing_rows
+        .iter()
+        .filter_map(|row| row.get::<String, _>(0))
+        .collect();
+
+    if drop_extra {
+        let model_names: HashSet<&str> = model.tables.iter().map(|t| t.name.as_str()).collect();
+        for name in existing.clone() {
+            if !model_names.contains(name.as_str()) {
+                conn.query_drop(format!("DROP TABLE `{}`", name.replace('`', "``")))
+                    .map_err(|e| format!("drop {name}: {e}"))?;
+                report.tables_dropped += 1;
+                existing.remove(&name);
+            }
+        }
+    }
+
+    let mut pending: Vec<&Table> = model
+        .tables
+        .iter()
+        .filter(|table| !existing.contains(&table.name))
+        .collect();
+
+    loop {
+        if pending.is_empty() {
+            break;
+        }
+        let mut progressed = false;
+        let mut last_error = None;
+        let mut still = Vec::new();
+        for table in pending.drain(..) {
+            if let Some(ddl) = generate_create_table(model, table, &options) {
+                match conn.query_drop(&ddl) {
+                    Ok(()) => {
+                        report.tables_created += 1;
+                        progressed = true;
+                    }
+                    Err(e) => {
+                        last_error = Some(format!("create {}: {e}", table.name));
+                        still.push(table);
+                    }
+                }
+            }
+        }
+        pending = still;
+        if !pending.is_empty() && !progressed {
+            return Err(last_error.unwrap_or_else(|| "could not create tables".to_string()));
+        }
+    }
+
+    for table in &model.tables {
+        if !existing.contains(&table.name) {
+            continue;
+        }
+        let column_rows = exec_rows(
+            &mut conn,
+            "SELECT COLUMN_NAME FROM information_schema.COLUMNS \
+             WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?",
+            (database.clone(), table.name.clone()),
+        )?;
+        let existing_columns: HashSet<String> = column_rows
+            .iter()
+            .filter_map(|row| row.get::<String, _>(0))
+            .collect();
+        for column in &table.columns {
+            if existing_columns.contains(&column.name) {
+                continue;
+            }
+            if column.primary_key || (column.not_null && column.default_value.is_empty()) {
+                report.warnings.push(format!(
+                    "{}.{}: skipped (PRIMARY KEY / NOT NULL without default)",
+                    table.name, column.name
+                ));
+                continue;
+            }
+            let alter = generate_add_column(model, table, column, &options);
+            conn.query_drop(&alter)
+                .map_err(|e| format!("alter {}.{}: {e}", table.name, column.name))?;
+            report.columns_added += 1;
+        }
+    }
+
+    Ok(report)
 }

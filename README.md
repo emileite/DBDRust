@@ -102,9 +102,9 @@ serializá-lo de volta sem perda.
   (conexão). Escolha a fonte, edite/execute SQL (`F9`), grid de resultados, DML,
   comandos/histórico (persistidos no XML), **query builder** (arraste tabelas para gerar
   `SELECT`/`JOIN`) e viewer/save de **BLOBs**.
-- **Sincronização SQLite** (*Database → Database Synchronisation...*): cria tabelas/colunas
-  ausentes; opção **Synchronise (drop extra tables)...** remove tabelas fora do modelo (com
-  confirmação).
+- **Sincronização SQLite/MySQL** (*Database → Database Synchronisation...* / *Synchronise
+  MySQL...*): cria tabelas/colunas ausentes; opções **drop extra tables** removem tabelas fora
+  do modelo (com confirmação). *MySQL não validado em servidor real.*
 - **Paleta Datatypes**: listar, criar, editar (nome, tipo físico, parâmetros, opções) e excluir
   tipos; as edições são persistidas no XML e usadas pelo Table Editor e pela geração SQL.
 - O SQL é regenerado a cada alteração.

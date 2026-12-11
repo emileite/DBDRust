@@ -100,6 +100,15 @@ export function mysqlReverseEngineer(url: string): Promise<LoadedModel> {
   return invoke<LoadedModel>("mysql_reverse_engineer", { url });
 }
 
+/** Synchronises the model with a MySQL database (additive, optional drops). */
+export function syncMysql(
+  url: string,
+  model: Model,
+  dropExtra: boolean,
+): Promise<SyncReport> {
+  return invoke<SyncReport>("sync_mysql", { url, model, dropExtra });
+}
+
 /** Loads a model from an explicit path (useful for tests / recent files). */
 export function loadModel(path: string): Promise<LoadedModel> {
   return invoke<LoadedModel>("load_model", { path });

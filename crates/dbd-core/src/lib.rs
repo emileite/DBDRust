@@ -16,7 +16,7 @@ pub use model::{
     Column, Datatype, GlobalSettings, ImageObj, Index, IndexColumn, Model, ModelSummary, Note,
     QueryCommand, Region, Relation, Table,
 };
-pub use mysql_db::{query_mysql, reverse_engineer_mysql};
+pub use mysql_db::{query_mysql, reverse_engineer_mysql, sync_mysql};
 pub use query::{query_sqlite, save_blob_base64, QueryResult};
 pub use reverse::reverse_engineer_sqlite;
 pub use serialize::{apply_model, model_to_document};

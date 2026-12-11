@@ -9,6 +9,7 @@ import {
   mysqlReverseEngineer,
   reverseEngineerSqliteDialog,
   saveModelDialog,
+  syncMysql,
   syncSqliteDialog,
 } from "./lib/tauri";
 import {
@@ -220,6 +221,34 @@ export default function App() {
     } finally {
       setBusy(false);
       setMysqlDialog(null);
+    }
+  }
+
+  async function handleSyncMysql(dropExtra = false) {
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    if (!mysqlUrl) {
+      setMysqlDialog("connect");
+      setError("Connect to MySQL first.");
+      return;
+    }
+    if (dropExtra) {
+      const confirmed = await confirmDropExtraTables();
+      if (!confirmed) return;
+    }
+    setBusy(true);
+    setSaveInfo(null);
+    try {
+      const report = await syncMysql(mysqlUrl, state.loaded.model, dropExtra);
+      setSaveInfo(
+        `Synchronised MySQL: ${report.tables_created} table(s) created, ` +
+          `${report.tables_dropped} dropped, ${report.columns_added} column(s) added.` +
+          (report.warnings.length ? ` Warnings: ${report.warnings.join("; ")}` : ""),
+      );
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -806,6 +835,16 @@ export default function App() {
           label: "Reverse Engineering (MySQL)...",
           onClick: () => setMysqlDialog("reverse"),
           enabled: !busy,
+        },
+        {
+          label: "Synchronise MySQL...",
+          onClick: () => handleSyncMysql(false),
+          enabled: !!loaded && !busy,
+        },
+        {
+          label: "Synchronise MySQL (drop extra tables)...",
+          onClick: () => handleSyncMysql(true),
+          enabled: !!loaded && !busy,
         },
       ],
     },

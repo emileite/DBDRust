@@ -120,3 +120,13 @@ pub fn mysql_reverse_engineer(url: String) -> Result<LoadedModel, String> {
         xml: doc.to_xml_string(),
     })
 }
+
+/// Synchronises the model with a MySQL database (additive, optional drops).
+#[tauri::command]
+pub fn sync_mysql(
+    url: String,
+    model: Model,
+    drop_extra: bool,
+) -> Result<dbd_core::SyncReport, String> {
+    dbd_core::sync_mysql(&url, &model, drop_extra)
+}
