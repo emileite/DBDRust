@@ -24,6 +24,66 @@ export default function QueryPanel({ path, onPick }: Props) {
   const [running, setRunning] = useState(false);
 
   const commands = loaded?.model.query_commands ?? [];
+  const [builderTables, setBuilderTables] = useState<number[]>([]);
+
+  const modelTables = loaded?.model.tables ?? [];
+
+  function addBuilderTable(id: number) {
+    setBuilderTables((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }
+
+  function removeBuilderTable(id: number) {
+    setBuilderTables((prev) => prev.filter((x) => x !== id));
+  }
+
+  function quoteIdent(name: string): string {
+    return `"${name.replace(/"/g, '""')}"`;
+  }
+
+  function buildSql() {
+    if (!loaded || builderTables.length === 0) return;
+    const model = loaded.model;
+    const tables = builderTables
+      .map((id) => model.tables.find((t) => t.id === id))
+      .filter((t): t is NonNullable<typeof t> => t !== undefined);
+    if (tables.length === 0) return;
+
+    let sql = `SELECT *\nFROM ${quoteIdent(tables[0].name)}`;
+    for (let i = 1; i < tables.length; i += 1) {
+      const table = tables[i];
+      let joined = false;
+      for (let j = 0; j < i; j += 1) {
+        const other = tables[j];
+        const relation = model.relations.find(
+          (r) =>
+            (r.src_table === other.id && r.dest_table === table.id) ||
+            (r.src_table === table.id && r.dest_table === other.id),
+        );
+        if (relation) {
+          const srcTable = model.tables.find(
+            (t) => t.id === relation.src_table,
+          );
+          const destTable = model.tables.find(
+            (t) => t.id === relation.dest_table,
+          );
+          const conditions = relation.fk_fields
+            .map(
+              ([src, dest]) =>
+                `${quoteIdent(srcTable?.name ?? "")}.${quoteIdent(src)} = ` +
+                `${quoteIdent(destTable?.name ?? "")}.${quoteIdent(dest)}`,
+            )
+            .join(" AND ");
+          sql += `\nJOIN ${quoteIdent(table.name)} ON ${conditions}`;
+          joined = true;
+          break;
+        }
+      }
+      if (!joined) {
+        sql += `\nCROSS JOIN ${quoteIdent(table.name)}`;
+      }
+    }
+    setSql(`${sql};`);
+  }
 
   async function run() {
     if (!path) {
@@ -118,6 +178,66 @@ export default function QueryPanel({ path, onPick }: Props) {
           {commands.length === 0 && (
             <div className="muted">No saved commands.</div>
           )}
+        </div>
+      </details>
+
+      <details className="query-builder">
+        <summary>Query builder</summary>
+        <div className="builder-tables">
+          {modelTables.map((table) => (
+            <span
+              key={table.id}
+              className="builder-chip"
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.setData("text/plain", String(table.id));
+                e.dataTransfer.effectAllowed = "copy";
+              }}
+              title="Drag to the target below"
+            >
+              {table.name}
+            </span>
+          ))}
+          {modelTables.length === 0 && (
+            <span className="muted">No tables in the model.</span>
+          )}
+        </div>
+        <div
+          className="builder-target"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const id = Number(e.dataTransfer.getData("text/plain"));
+            if (id) addBuilderTable(id);
+          }}
+        >
+          {builderTables.length === 0
+            ? "Drop tables here"
+            : builderTables.map((id) => {
+                const table = modelTables.find((t) => t.id === id);
+                return (
+                  <span className="builder-pill" key={id}>
+                    {table?.name ?? id}
+                    <button
+                      title="Remove table"
+                      onClick={() => removeBuilderTable(id)}
+                    >
+                      x
+                    </button>
+                  </span>
+                );
+              })}
+        </div>
+        <div className="builder-actions">
+          <button onClick={buildSql} disabled={builderTables.length === 0}>
+            Build SQL
+          </button>
+          <button
+            onClick={() => setBuilderTables([])}
+            disabled={builderTables.length === 0}
+          >
+            Clear
+          </button>
         </div>
       </details>
 

@@ -1316,3 +1316,80 @@ code {
   color: #b91c1c;
   cursor: pointer;
 }
+
+/* ---- Query builder ---- */
+.query-builder {
+  flex: none;
+  font-size: 11px;
+  color: #334155;
+}
+
+.query-builder summary {
+  cursor: pointer;
+}
+
+.builder-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 70px;
+  overflow: auto;
+  margin: 4px 0;
+}
+
+.builder-chip {
+  padding: 2px 7px;
+  border: 1px solid #93c5fd;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-size: 11px;
+  cursor: grab;
+}
+
+.builder-target {
+  min-height: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px dashed #94a3b8;
+  border-radius: 6px;
+  background: #fff;
+  color: #64748b;
+}
+
+.builder-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-size: 11px;
+}
+
+.builder-pill button {
+  border: none;
+  background: transparent;
+  color: #b91c1c;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.builder-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.builder-actions button {
+  padding: 3px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}

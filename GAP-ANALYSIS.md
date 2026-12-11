@@ -100,7 +100,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Engenharia reversa SQLite | OK | via PRAGMA (tabelas, colunas, PK, FK, índices) |
 | Sincronização SQLite | Parcial | aditiva: cria tabelas/colunas faltantes; sem drops/alterações |
 | Conexões de banco, sync MySQL, reverse MySQL/ODBC | Ausente | — |
-| Query mode (SQLite) | Parcial | editor SQL, execução (F9), grid, DML e comandos salvos/histórico persistidos; faltam builder/BLOB e MySQL |
+| Query mode (SQLite) | Parcial | editor SQL, execução (F9), grid, DML, comandos/histórico e query builder (drag) ; faltam BLOB e MySQL |
 | Plugins, PDF/impressão, exportar imagem | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
@@ -128,7 +128,7 @@ Testes atuais: 29 (roundtrip, sql, serialize, reverse, query, sync) cobrindo `or
 6. **Engenharia reversa SQLite** feita; faltam **conexões** (SQLite/MySQL) e engenharia reversa
    MySQL/ODBC.
 7. **Sincronização SQLite** (aditiva) feita; faltam drops/alterações e MySQL.
-8. **Query mode SQLite** (editor + grid + DML + comandos/histórico) feito; faltam builder, BLOB e MySQL.
+8. **Query mode SQLite** (editor + grid + DML + comandos/histórico + builder) feito; faltam BLOB e MySQL.
 
 ### P3 — extras
 9. Plugins (HTML Report, DataImporter, SimpleWebFront).

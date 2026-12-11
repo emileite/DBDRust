@@ -96,8 +96,9 @@ serializá-lo de volta sem perda.
 - **Engenharia reversa SQLite**: *Database → Reverse Engineering...* lê tabelas, colunas, PK,
   FKs, índices e defaults de um arquivo `.sqlite` e monta o modelo.
 - **Query mode (SQLite)**: *Display → Query Mode* (`Ctrl+Tab`), escolha um arquivo SQLite,
-  edite/execute SQL (`F9`), veja o grid de resultados, execute DML (INSERT/UPDATE/DELETE) e
-  guarde comandos/histórico (persistidos no XML do modelo).
+  edite/execute SQL (`F9`), veja o grid de resultados, execute DML (INSERT/UPDATE/DELETE),
+  guarde comandos/histórico (persistidos no XML) e use o **query builder** (arraste tabelas
+  para gerar `SELECT`/`JOIN`).
 - **Sincronização SQLite** (*Database → Database Synchronisation...*): aditiva — cria tabelas
   e colunas ausentes no banco a partir do modelo.
 - **Paleta Datatypes**: listar, criar, editar (nome, tipo físico, parâmetros, opções) e excluir
