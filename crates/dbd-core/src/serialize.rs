@@ -353,3 +353,67 @@ pub fn apply_model(doc: &mut Document, model: &Model) {
         .collect();
     set_child(metadata, el("IMAGES", vec![], images));
 }
+
+/// Builds a fresh DBDesigner document from a model (used for reverse-engineered models).
+pub fn model_to_document(model: &Model) -> Document {
+    let globals = el(
+        "GLOBALSETTINGS",
+        vec![
+            a("ModelName", &model.settings.model_name),
+            a("DatabaseType", &model.settings.database_type),
+            a("DBQuoteCharacter", &model.settings.db_quote_character),
+            a_num("ZoomFac", model.settings.zoom_factor),
+            a_num("XPos", model.settings.x_pos),
+            a_num("YPos", model.settings.y_pos),
+            a_int("CanvasWidth", model.settings.canvas_width),
+            a_int("CanvasHeight", model.settings.canvas_height),
+            a_int("DefaultDataType", model.settings.default_data_type),
+            a_int("DefaultTablePrefix", model.settings.default_table_prefix),
+            a_bool(
+                "CreateSQLforLinkedObjects",
+                model.settings.create_sql_for_linked_objects,
+            ),
+        ],
+        vec![],
+    );
+    let settings = el("SETTINGS", vec![], vec![Child::Element(globals)]);
+
+    let datatypes = model
+        .datatypes
+        .iter()
+        .map(|d| {
+            Child::Element(el(
+                "DATATYPE",
+                vec![
+                    a_int("ID", d.id),
+                    a_int("IDGroup", d.id_group),
+                    a("TypeName", &d.type_name),
+                    a_int("ParamCount", d.param_count),
+                    a_int("OptionCount", d.option_count),
+                    a_bool("ParamRequired", d.param_required),
+                    a_int("SynonymGroup", d.synonym_group),
+                    a_bool("PhysicalMapping", d.physical_mapping),
+                    a("PhysicalTypeName", &d.physical_type_name),
+                ],
+                vec![],
+            ))
+        })
+        .collect();
+    let datatypes_el = el("DATATYPES", vec![], datatypes);
+    let metadata = el("METADATA", vec![], vec![]);
+
+    let mut doc = Document {
+        declaration: Some("<?xml version=\"1.0\" standalone=\"yes\" ?>".to_string()),
+        root: el(
+            "DBMODEL",
+            vec![a("Version", "4.0")],
+            vec![
+                Child::Element(settings),
+                Child::Element(datatypes_el),
+                Child::Element(metadata),
+            ],
+        ),
+    };
+    apply_model(&mut doc, model);
+    doc
+}

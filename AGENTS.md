@@ -148,5 +148,6 @@ A cada conjunto de alterações:
   (nível de coluna/índices/nomes), Standard Inserts + Table Type, undo/redo, atalhos,
   e notas/imagens/regiões no canvas (render/mover/editar/adicionar/substituir/excluir/persistir).
   Faltam: notação EER/Traditional, paleta/editor de datatypes, ferramentas de relação/move
-  da toolbar. P2 (conexões/engenharia reversa/sync/Query mode) e P3 (plugins,
+  da toolbar. P2 iniciado: engenharia reversa SQLite feita; faltam conexões/sync/Query mode.
+  P3 (plugins,
   PDF/impressão, multi-documentos, Oracle/SQL Server) ainda não iniciados.

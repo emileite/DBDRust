@@ -64,3 +64,17 @@ pub fn read_file_hex(path: String) -> Result<String, String> {
     }
     Ok(out)
 }
+
+/// Reverse engineers a SQLite database into a model (and a fresh DBDesigner XML).
+#[tauri::command]
+pub fn reverse_engineer_sqlite(path: String) -> Result<LoadedModel, String> {
+    let model = dbd_core::reverse_engineer_sqlite(&path)
+        .map_err(|e| format!("reverse engineering {path}: {e}"))?;
+    let doc = dbd_core::model_to_document(&model);
+    let summary = ModelSummary::from_model(&model, &doc);
+    Ok(LoadedModel {
+        summary,
+        model,
+        xml: doc.to_xml_string(),
+    })
+}

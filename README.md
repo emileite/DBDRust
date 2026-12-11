@@ -93,6 +93,8 @@ serializá-lo de volta sem perda.
   Multi-seleção com Shift/Ctrl+clique no canvas.
 - **Notas, imagens e regiões** no canvas: render, mover, editar (texto/tamanho/cor/comentário),
   adicionar/substituir imagem por arquivo, excluir e persistir no XML.
+- **Engenharia reversa SQLite**: *Database → Reverse Engineering...* lê tabelas, colunas, PK,
+  FKs, índices e defaults de um arquivo `.sqlite` e monta o modelo.
 - O SQL é regenerado a cada alteração.
 
 > **Persistência:** *Salvar modelo* grava as edições — o backend regrava as seções `TABLES`,

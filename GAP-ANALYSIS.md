@@ -95,13 +95,14 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Copiar/cortar/colar | OK | objeto único ou múltiplo (seleção) via clipboard JSON (Ctrl+C/X/V) |
 | Multi-seleção / Select All | OK | Shift/Ctrl+clique no canvas; Ctrl+A |
 | Paletas (Datatypes/Model/Navigator), atalhos | Parcial | canvas tem zoom/minimap; falta paleta e atalhos |
-| Conexões de banco, sync, reverse engineering | Ausente | — |
+| Engenharia reversa SQLite | OK | via PRAGMA (tabelas, colunas, PK, FK, índices) |
+| Conexões de banco, sync, reverse MySQL/ODBC | Ausente | — |
 | Query mode (builder, grid, DML, BLOB) | Ausente | — |
 | Plugins, PDF/impressão, exportar imagem | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
 
-Testes atuais: 23 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 25 (roundtrip, sql, serialize, reverse) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -119,7 +120,8 @@ Testes atuais: 23 (roundtrip, sql, serialize) cobrindo `order.xml` (14/58/11/16/
 5. **Atalhos** principais: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Delete` (feito).
 
 ### P2 — banco de dados
-6. **Conexões** (SQLite/MySQL) e **engenharia reversa**.
+6. **Engenharia reversa SQLite** feita; faltam **conexões** (SQLite/MySQL) e engenharia reversa
+   MySQL/ODBC.
 7. **Sincronização** modelo ↔ banco.
 8. **Query mode** (builder, SQL editor, grid editável, DML, histórico).
 

@@ -9,7 +9,8 @@ pub fn run() {
             commands::save_model,
             commands::generate_sql,
             commands::save_text,
-            commands::read_file_hex
+            commands::read_file_hex,
+            commands::reverse_engineer_sqlite
         ])
         .run(tauri::generate_context!())
         .expect("error while running DBDRust");

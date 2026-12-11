@@ -19,6 +19,19 @@ export async function openModelDialog(): Promise<LoadedModel | null> {
   return invoke<LoadedModel>("load_model", { path: selected });
 }
 
+/** Opens a SQLite database file and reverse engineers it into a model. */
+export async function reverseEngineerSqliteDialog(): Promise<LoadedModel | null> {
+  const selected = await open({
+    multiple: false,
+    directory: false,
+    filters: [{ name: "SQLite database", extensions: ["db", "sqlite", "sqlite3"] }],
+  });
+  if (selected === null || Array.isArray(selected)) {
+    return null;
+  }
+  return invoke<LoadedModel>("reverse_engineer_sqlite", { path: selected });
+}
+
 /** Loads a model from an explicit path (useful for tests / recent files). */
 export function loadModel(path: string): Promise<LoadedModel> {
   return invoke<LoadedModel>("load_model", { path });

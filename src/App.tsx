@@ -4,6 +4,7 @@ import {
   copyText,
   openModelDialog,
   readClipboardText,
+  reverseEngineerSqliteDialog,
   saveModelDialog,
 } from "./lib/tauri";
 import {
@@ -148,6 +149,19 @@ export default function App() {
       }
     } catch (e) {
       setError(String(e));
+    }
+  }
+
+  async function handleReverseEngineering() {
+    setBusy(true);
+    setSaveInfo(null);
+    try {
+      const result = await reverseEngineerSqliteDialog();
+      if (result) setLoaded(result);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -672,7 +686,11 @@ export default function App() {
         { label: "Disconnect from Database", enabled: false },
         { separator: true },
         { label: "Database Synchronisation...", enabled: false },
-        { label: "Reverse Engineering...", enabled: false },
+        {
+          label: "Reverse Engineering...",
+          onClick: handleReverseEngineering,
+          enabled: !busy,
+        },
       ],
     },
     {
