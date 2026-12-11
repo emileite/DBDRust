@@ -251,6 +251,7 @@ export function createRelation(
   model: Model,
   srcTableId: number,
   destTableId: number,
+  kind = 1,
 ): Model {
   const next = clone(model);
   const src = next.tables.find((t) => t.id === srcTableId);
@@ -288,7 +289,7 @@ export function createRelation(
   next.relations.push({
     id: relationId,
     name: `Rel_${n}`,
-    kind: 1,
+    kind,
     src_table: srcTableId,
     dest_table: destTableId,
     fk_fields: [[srcColumn.name, destColumn.name] as [string, string]],

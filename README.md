@@ -77,17 +77,17 @@ serializá-lo de volta sem perda.
   arestas com cardinalidade, pan/zoom/minimap. Criar, mover e excluir tabelas; editar e
   adicionar/remover colunas (nome, tipo, PK, NOT NULL, auto-increment, default, comentário).
 - **Relações**: criar arrastando da borda de uma tabela até outra (gera a coluna de FK na
-  tabela de destino), editar nome, cardinalidade, campos da FK, `Matching`, optional
-  start/end, `ON DELETE`/`ON UPDATE`, gerar-FK, comentários e excluir. A aresta é
-  selecionável no canvas.
+  tabela de destino); a toolbar define o tipo (**1:1**, **1:n**, **n:m**). Editar nome,
+  cardinalidade, campos da FK, `Matching`, optional start/end, `ON DELETE`/`ON UPDATE`,
+  gerar-FK, comentários e excluir. A aresta é selecionável no canvas.
 - **Índices**: adicionar/editar/remover índices por tabela (INDEX/UNIQUE/FULLTEXT) e marcar
   as colunas que os compõem. O `PRIMARY` é derivado das colunas PK.
 - **Standard Inserts**, **Table Type** (MyISAM/InnoDB/MEMORY/MERGE), **Table Prefix**,
   **is n:m** e **Table Options** (MySQL) no editor de tabela. Overrides de tipo/prefixo por
   região são aplicados no SQL.
 - **Opções de exibição** no canvas: nível de coluna (Entidade/PK/Atributos/Físico), mostrar
-  índices, nomes de relação e **grelha de páginas**. Navegação: **zoom in/out** e **fit view**
-  (barra lateral e *Display → Center Model*).
+  índices, nomes de relação, **grelha de páginas** e **notação** (EER, EER [1,n],
+  Traditional/Crow's Foot). Navegação: **zoom in/out** e **fit view**; painel **Navigator/Info**.
 - **Desfazer/Refazer** (histórico) e atalhos: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`,
   `Ctrl+C/X/V` (copiar/cortar/colar objetos), `Ctrl+A` (selecionar tudo) e `Delete`.
   Multi-seleção com Shift/Ctrl+clique no canvas.

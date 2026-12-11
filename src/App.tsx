@@ -30,6 +30,7 @@ import MenuBar, { type Menu } from "./components/MenuBar";
 import ToolsPalette from "./components/ToolsPalette";
 import ModelPalette from "./components/ModelPalette";
 import DatatypesPalette from "./components/DatatypesPalette";
+import InfoPalette from "./components/InfoPalette";
 import StatusBar from "./components/StatusBar";
 import DiagramCanvas from "./components/DiagramCanvas";
 import TableEditor from "./components/TableEditor";
@@ -105,6 +106,8 @@ export default function App() {
     display,
     multiSelection,
     viewport,
+    activeRelationKind,
+    setActiveRelationKind,
     setLoaded,
     markSaved,
     undo,
@@ -120,6 +123,7 @@ export default function App() {
   const [showTools, setShowTools] = useState(true);
   const [showModelPalette, setShowModelPalette] = useState(true);
   const [showDatatypesPalette, setShowDatatypesPalette] = useState(false);
+  const [showInfoPalette, setShowInfoPalette] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
   async function handleOpen() {
@@ -735,7 +739,11 @@ export default function App() {
           onClick: () => setShowTools((v) => !v),
         },
         { label: "Tools", enabled: false },
-        { label: "Navigator / Info", enabled: false },
+        {
+          label: "Navigator / Info",
+          checked: showInfoPalette,
+          onClick: () => setShowInfoPalette((v) => !v),
+        },
         {
           label: "Datatypes",
           checked: showDatatypesPalette,
@@ -797,6 +805,8 @@ export default function App() {
                 onNewNote={handleAddNote}
                 onNewImage={handleAddImage}
                 onDelete={deleteSelected}
+                activeRelationKind={activeRelationKind}
+                onSelectRelationKind={setActiveRelationKind}
                 onZoomIn={() => viewport?.zoomIn()}
                 onZoomOut={() => viewport?.zoomOut()}
                 onFitView={() => viewport?.fitView()}
@@ -815,6 +825,7 @@ export default function App() {
                   onSelectTable={(id) => useModelStore.getState().selectTable(id)}
                 />
               )}
+              {showInfoPalette && <InfoPalette loaded={loaded} />}
               {showDatatypesPalette && (
                 <DatatypesPalette
                   model={loaded.model}

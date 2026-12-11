@@ -146,7 +146,9 @@ A cada conjunto de alterações:
   `src-tauri/target/release/bundle/`. O núcleo do MVP está completo.
 - **Backlog (ver `GAP-ANALYSIS.md`)**: P1 em andamento — feitos: opções de exibição
   (nível de coluna/índices/nomes), Standard Inserts + Table Type, undo/redo, atalhos,
-  e notas/imagens/regiões no canvas (render/mover/editar/adicionar/substituir/excluir/persistir).
-  Faltam: notação EER/Traditional e ferramentas de relação/move da toolbar. P2 iniciado: engenharia reversa SQLite feita; faltam conexões/sync/Query mode.
+  e notas/imagens/regiões no canvas (render/mover/editar/adicionar/substituir/excluir/persistir),
+  notação (EER/EER [1,n]/Traditional/Crow's Foot), paleta/editor de datatypes, Navigator/Info e
+  ferramentas de relação (1:1/1:n/n:m). **P1 concluído.**
+  P2 iniciado: engenharia reversa SQLite feita; faltam conexões/sync/Query mode.
   P3 (plugins,
   PDF/impressão, multi-documentos, Oracle/SQL Server) ainda não iniciados.

@@ -1,5 +1,4 @@
 import {
-  GitBranch,
   Image as ImageIcon,
   Maximize,
   MousePointer2,
@@ -18,6 +17,8 @@ interface Props {
   onNewNote: () => void;
   onNewImage: () => void;
   onDelete: () => void;
+  activeRelationKind: number;
+  onSelectRelationKind: (kind: number) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFitView: () => void;
@@ -30,6 +31,8 @@ export default function ToolsPalette({
   onNewNote,
   onNewImage,
   onDelete,
+  activeRelationKind,
+  onSelectRelationKind,
   onZoomIn,
   onZoomOut,
   onFitView,
@@ -52,12 +55,28 @@ export default function ToolsPalette({
         <Table2 size={18} strokeWidth={1.75} />
       </button>
       <button
-        className="tool-btn"
-        disabled
-        title="Relation: drag from a table's right edge onto another"
-        aria-label="Relation"
+        className={`tool-btn${activeRelationKind === 0 ? " active" : ""}`}
+        onClick={() => onSelectRelationKind(0)}
+        title="New 1:1 relation (then drag between tables)"
+        aria-label="1:1 relation"
       >
-        <GitBranch size={18} strokeWidth={1.75} />
+        1:1
+      </button>
+      <button
+        className={`tool-btn${activeRelationKind === 1 ? " active" : ""}`}
+        onClick={() => onSelectRelationKind(1)}
+        title="New 1:n relation (then drag between tables)"
+        aria-label="1:n relation"
+      >
+        1:N
+      </button>
+      <button
+        className={`tool-btn${activeRelationKind === 3 ? " active" : ""}`}
+        onClick={() => onSelectRelationKind(3)}
+        title="New n:m relation (then drag between tables)"
+        aria-label="n:m relation"
+      >
+        N:M
       </button>
 
       <div className="tool-sep" />

@@ -2,12 +2,14 @@ import { create } from "zustand";
 import type { LoadedModel, Model } from "../types/model";
 
 export type ColumnLevel = "entity" | "pk" | "attribute" | "physical";
+export type Notation = "eer" | "eer_intervals" | "traditional" | "crowsfoot";
 
 export interface DisplayOptions {
   columnLevel: ColumnLevel;
   showIndices: boolean;
   showRelationNames: boolean;
   showPageGrid: boolean;
+  notation: Notation;
 }
 
 export interface ViewportActions {
@@ -21,6 +23,7 @@ export const defaultDisplay: DisplayOptions = {
   showIndices: false,
   showRelationNames: true,
   showPageGrid: false,
+  notation: "eer",
 };
 
 interface Selection {
@@ -41,6 +44,7 @@ interface ModelState extends Selection {
   display: DisplayOptions;
   multiSelection: string[];
   viewport: ViewportActions | null;
+  activeRelationKind: number;
   setLoaded: (loaded: LoadedModel) => void;
   updateModel: (model: Model) => void;
   undo: () => void;
@@ -50,6 +54,7 @@ interface ModelState extends Selection {
   setMultiSelection: (ids: string[]) => void;
   toggleMultiSelection: (id: string) => void;
   setViewport: (viewport: ViewportActions) => void;
+  setActiveRelationKind: (kind: number) => void;
   selectTable: (id: number | null) => void;
   selectRelation: (id: number | null) => void;
   selectNote: (id: number | null) => void;
@@ -80,6 +85,7 @@ export const useModelStore = create<ModelState>((set) => ({
   display: defaultDisplay,
   multiSelection: [],
   viewport: null,
+  activeRelationKind: 1,
   ...noSelection,
   setLoaded: (loaded) =>
     set({
@@ -149,6 +155,7 @@ export const useModelStore = create<ModelState>((set) => ({
         : [...state.multiSelection, id],
     })),
   setViewport: (viewport) => set({ viewport }),
+  setActiveRelationKind: (kind) => set({ activeRelationKind: kind }),
   selectTable: (id) => set({ ...noSelection, selectedTableId: id }),
   selectRelation: (id) => set({ ...noSelection, selectedRelationId: id }),
   selectNote: (id) => set({ ...noSelection, selectedNoteId: id }),

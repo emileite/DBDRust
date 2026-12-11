@@ -84,7 +84,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Índices | OK | INDEX/UNIQUE/FULLTEXT + colunas |
 | Geração de SQL | OK | MySQL/MariaDB, SQLite, PostgreSQL; Creates/Drops/Optimize/Repair; opções principais; ordernar por FK; copiar/salvar |
 | Empacotamento | OK | `.deb`, `.rpm`, `.AppImage` |
-| Opções de exibição | Parcial | níveis de coluna, índices, nomes e grelha de páginas (OK); falta notação EER/Traditional |
+| Opções de exibição | OK | níveis de coluna, índices, nomes, grelha de páginas e notação (EER, EER [1,n], Traditional/Crow's Foot) |
 | Mostrar índices/nomes de relações no canvas | OK | toggles no canvas |
 | Notas / Imagens no canvas | OK | render, mover, editar, adicionar/substituir imagem por arquivo, excluir e persistir |
 | Regiões no canvas | OK | render/mover/editar/excluir/persistir; overwrite de TableType/Prefix aplicado na geração SQL |
@@ -93,9 +93,10 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Table Options / Advanced | OK | textarea Key=Value + mapeamento MySQL no SQL |
 | Undo/Redo, atalhos, excluir | OK | Ctrl+Z/Shift+Z/Y, Ctrl+S/O, Delete |
 | Copiar/cortar/colar | OK | objeto único ou múltiplo (seleção) via clipboard JSON (Ctrl+C/X/V) |
+| Ferramentas de relação na toolbar | OK | 1:1, 1:n, n:m definem o tipo da nova relação |
 | Multi-seleção / Select All | OK | Shift/Ctrl+clique no canvas; Ctrl+A |
 | Paleta DB Model / Datatypes | OK | listar/criar/editar/excluir datatypes; paleta DB Model |
-| Paleta Navigator / Info | Parcial | minimap e zoom no canvas; falta painel de info dedicado |
+| Paleta Navigator / Info | OK | painel de info (contagens/seleção) + minimap/zoom no canvas |
 | Engenharia reversa SQLite | OK | via PRAGMA (tabelas, colunas, PK, FK, índices) |
 | Conexões de banco, sync, reverse MySQL/ODBC | Ausente | — |
 | Query mode (builder, grid, DML, BLOB) | Ausente | — |
@@ -113,12 +114,14 @@ Testes atuais: 26 (roundtrip, sql, serialize, reverse) cobrindo `order.xml` (14/
 ### P1 — completar o núcleo de modelagem
 1. **Notas, imagens e regiões no canvas** (feito: render/mover/editar/excluir/persistir,
    inclusive adicionar/substituir imagem por arquivo).
-2. **Opções de exibição**: níveis de coluna, índices/nomes e grelha de páginas feitos; falta
-   notação EER/Traditional.
+2. **Opções de exibição**: níveis de coluna, índices/nomes, grelha de páginas e notação
+   (EER, EER [1,n], Traditional/Crow's Foot) feitos.
 3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m, override de
    região no SQL e Table Options/Advanced feitos.
 4. **Undo/redo**, atalhos, copiar/cortar/colar e multi-seleção/Select All feitos.
 5. **Atalhos** principais: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Delete` (feito).
+
+**P1 concluído.**
 
 ### P2 — banco de dados
 6. **Engenharia reversa SQLite** feita; faltam **conexões** (SQLite/MySQL) e engenharia reversa

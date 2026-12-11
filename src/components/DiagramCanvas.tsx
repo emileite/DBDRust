@@ -46,6 +46,35 @@ function cardinality(kind: number): string {
   }
 }
 
+function cardinalityText(kind: number, notation: string): string {
+  if (notation === "eer_intervals") {
+    switch (kind) {
+      case 3:
+        return "n..m";
+      case 0:
+      case 4:
+      case 5:
+        return "1..1";
+      default:
+        return "1..n";
+    }
+  }
+  return cardinality(kind);
+}
+
+function endpoints(kind: number): { source: string; target: string } {
+  switch (kind) {
+    case 3:
+      return { source: "many", target: "many" };
+    case 0:
+    case 4:
+    case 5:
+      return { source: "one", target: "one" };
+    default:
+      return { source: "one", target: "many" };
+  }
+}
+
 function idFrom(nodeId: string, prefix: string): number {
   return Number(nodeId.startsWith(prefix) ? nodeId.slice(prefix.length) : nodeId);
 }
@@ -135,24 +164,38 @@ export default function DiagramCanvas() {
         const selected =
           r.id === selectedRelationId ||
           multiSelection.includes(`rel-${r.id}`);
+        const useCrow =
+          display.notation === "traditional" ||
+          display.notation === "crowsfoot";
+        const ends = endpoints(r.kind);
+        const text = cardinalityText(r.kind, display.notation);
         return {
           id: `rel-${r.id}`,
           source: String(r.src_table),
           target: String(r.dest_table),
           label:
             display.showRelationNames && r.name
-              ? `${r.name} (${cardinality(r.kind)})`
-              : cardinality(r.kind),
+              ? `${r.name} (${text})`
+              : text,
           type: "smoothstep",
           data: { relationId: r.id },
-          markerEnd: { type: MarkerType.ArrowClosed },
+          markerStart: useCrow ? `url(#dbd-${ends.source})` : undefined,
+          markerEnd: useCrow
+            ? `url(#dbd-${ends.target})`
+            : { type: MarkerType.ArrowClosed },
           style: selected
             ? { strokeWidth: 2.5, stroke: "#1d4ed8" }
             : { strokeWidth: 1.5 },
           labelStyle: selected ? { fill: "#1d4ed8", fontWeight: 700 } : undefined,
         };
       });
-  }, [model, selectedRelationId, display.showRelationNames, multiSelection]);
+  }, [
+    model,
+    selectedRelationId,
+    display.showRelationNames,
+    display.notation,
+    multiSelection,
+  ]);
 
   const handleDragStop: OnNodeDrag = (_event, node) => {
     const state = useModelStore.getState();
@@ -205,6 +248,7 @@ export default function DiagramCanvas() {
       state.loaded.model,
       Number(connection.source),
       Number(connection.target),
+      state.activeRelationKind,
     );
     if (next === state.loaded.model) return;
 
@@ -215,6 +259,37 @@ export default function DiagramCanvas() {
 
   return (
     <div className="diagram-canvas">
+      <svg className="edge-markers" aria-hidden="true">
+        <defs>
+          <marker
+            id="dbd-one"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="10"
+            markerHeight="10"
+            orient="auto-start-reverse"
+          >
+            <path d="M8,1 L8,9" stroke="#64748b" strokeWidth="1.5" />
+          </marker>
+          <marker
+            id="dbd-many"
+            viewBox="0 0 12 10"
+            refX="10"
+            refY="5"
+            markerWidth="12"
+            markerHeight="10"
+            orient="auto-start-reverse"
+          >
+            <path
+              d="M10,5 L2,1 M10,5 L2,5 M10,5 L2,9"
+              stroke="#64748b"
+              strokeWidth="1.5"
+              fill="none"
+            />
+          </marker>
+        </defs>
+      </svg>
       <ReactFlow
         nodes={nodes}
         edges={edges}
