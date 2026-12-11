@@ -94,7 +94,8 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Undo/Redo, atalhos, excluir | OK | Ctrl+Z/Shift+Z/Y, Ctrl+S/O, Delete |
 | Copiar/cortar/colar | OK | objeto único ou múltiplo (seleção) via clipboard JSON (Ctrl+C/X/V) |
 | Multi-seleção / Select All | OK | Shift/Ctrl+clique no canvas; Ctrl+A |
-| Paletas (Datatypes/Model/Navigator), atalhos | Parcial | canvas tem zoom/minimap; falta paleta e atalhos |
+| Paleta DB Model / Datatypes | OK | listar/criar/editar/excluir datatypes; paleta DB Model |
+| Paleta Navigator / Info | Parcial | minimap e zoom no canvas; falta painel de info dedicado |
 | Engenharia reversa SQLite | OK | via PRAGMA (tabelas, colunas, PK, FK, índices) |
 | Conexões de banco, sync, reverse MySQL/ODBC | Ausente | — |
 | Query mode (builder, grid, DML, BLOB) | Ausente | — |
@@ -102,7 +103,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
 
-Testes atuais: 25 (roundtrip, sql, serialize, reverse) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 26 (roundtrip, sql, serialize, reverse) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---

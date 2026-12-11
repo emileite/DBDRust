@@ -29,6 +29,7 @@ interface Selection {
   selectedNoteId: number | null;
   selectedImageId: number | null;
   selectedRegionId: number | null;
+  selectedDatatypeId: number | null;
 }
 
 interface ModelState extends Selection {
@@ -54,6 +55,7 @@ interface ModelState extends Selection {
   selectNote: (id: number | null) => void;
   selectImage: (id: number | null) => void;
   selectRegion: (id: number | null) => void;
+  selectDatatype: (id: number | null) => void;
   setError: (error: string | null) => void;
   clear: () => void;
 }
@@ -66,6 +68,7 @@ const noSelection: Selection = {
   selectedNoteId: null,
   selectedImageId: null,
   selectedRegionId: null,
+  selectedDatatypeId: null,
 };
 
 export const useModelStore = create<ModelState>((set) => ({
@@ -151,6 +154,7 @@ export const useModelStore = create<ModelState>((set) => ({
   selectNote: (id) => set({ ...noSelection, selectedNoteId: id }),
   selectImage: (id) => set({ ...noSelection, selectedImageId: id }),
   selectRegion: (id) => set({ ...noSelection, selectedRegionId: id }),
+  selectDatatype: (id) => set({ ...noSelection, selectedDatatypeId: id }),
   setError: (error) => set({ error }),
   clear: () =>
     set({

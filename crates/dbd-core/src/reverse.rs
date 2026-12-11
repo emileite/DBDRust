@@ -142,7 +142,11 @@ pub fn reverse_engineer_sqlite(path: &str) -> Result<Model, String> {
                         synonym_group: 0,
                         physical_mapping: false,
                         physical_type_name: String::new(),
+                        description: String::new(),
+                        edit_params_as_string: false,
+                        params: Vec::new(),
                         option_names: Vec::new(),
+                        option_defaults: Vec::new(),
                     });
                     id
                 });

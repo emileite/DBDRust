@@ -4,7 +4,7 @@
 //! notes, images, plugin/query data) stays untouched. This lets the app persist
 //! canvas edits while preserving the rest of the loaded file.
 
-use crate::model::{Column, ImageObj, Index, Model, Note, Region, Relation, Table};
+use crate::model::{Column, Datatype, ImageObj, Index, Model, Note, Region, Relation, Table};
 use crate::xml::{Child, Document, Element};
 
 fn el(name: &str, attributes: Vec<(String, String)>, children: Vec<Child>) -> Element {
@@ -263,6 +263,65 @@ fn region_element(region: &Region, order_pos: i32) -> Element {
     )
 }
 
+fn datatype_element(datatype: &Datatype) -> Element {
+    let mut children = Vec::new();
+    if !datatype.params.is_empty() {
+        let params = datatype
+            .params
+            .iter()
+            .map(|name| Child::Element(el("PARAM", vec![a("Name", name)], vec![])))
+            .collect();
+        children.push(Child::Element(el("PARAMS", vec![], params)));
+    }
+    if !datatype.option_names.is_empty() {
+        let options = datatype
+            .option_names
+            .iter()
+            .enumerate()
+            .map(|(index, name)| {
+                let default = datatype
+                    .option_defaults
+                    .get(index)
+                    .copied()
+                    .unwrap_or(false);
+                Child::Element(el(
+                    "OPTION",
+                    vec![a("Name", name), a_bool("Default", default)],
+                    vec![],
+                ))
+            })
+            .collect();
+        children.push(Child::Element(el("OPTIONS", vec![], options)));
+    }
+
+    el(
+        "DATATYPE",
+        vec![
+            a_int("ID", datatype.id),
+            a_int("IDGroup", datatype.id_group),
+            a("TypeName", &datatype.type_name),
+            a("Description", &datatype.description),
+            a_int("ParamCount", datatype.param_count),
+            a_int("OptionCount", datatype.option_count),
+            a_bool("ParamRequired", datatype.param_required),
+            a_bool("EditParamsAsString", datatype.edit_params_as_string),
+            a_int("SynonymGroup", datatype.synonym_group),
+            a_bool("PhysicalMapping", datatype.physical_mapping),
+            a("PhysicalTypeName", &datatype.physical_type_name),
+        ],
+        children,
+    )
+}
+
+fn datatypes_element(model: &Model) -> Element {
+    let datatypes = model
+        .datatypes
+        .iter()
+        .map(|datatype| Child::Element(datatype_element(datatype)))
+        .collect();
+    el("DATATYPES", vec![], datatypes)
+}
+
 fn metadata_index(root: &mut Element) -> usize {
     if let Some(pos) = root
         .children
@@ -352,6 +411,22 @@ pub fn apply_model(doc: &mut Document, model: &Model) {
         })
         .collect();
     set_child(metadata, el("IMAGES", vec![], images));
+
+    // Persist datatype definitions under SETTINGS.
+    let settings_index = doc
+        .root
+        .children
+        .iter()
+        .position(|c| matches!(c, Child::Element(e) if e.name == "SETTINGS"))
+        .unwrap_or_else(|| {
+            doc.root
+                .children
+                .insert(0, Child::Element(el("SETTINGS", vec![], vec![])));
+            0
+        });
+    if let Child::Element(settings) = &mut doc.root.children[settings_index] {
+        set_child(settings, datatypes_element(model));
+    }
 }
 
 /// Builds a fresh DBDesigner document from a model (used for reverse-engineered models).
@@ -378,28 +453,7 @@ pub fn model_to_document(model: &Model) -> Document {
     );
     let settings = el("SETTINGS", vec![], vec![Child::Element(globals)]);
 
-    let datatypes = model
-        .datatypes
-        .iter()
-        .map(|d| {
-            Child::Element(el(
-                "DATATYPE",
-                vec![
-                    a_int("ID", d.id),
-                    a_int("IDGroup", d.id_group),
-                    a("TypeName", &d.type_name),
-                    a_int("ParamCount", d.param_count),
-                    a_int("OptionCount", d.option_count),
-                    a_bool("ParamRequired", d.param_required),
-                    a_int("SynonymGroup", d.synonym_group),
-                    a_bool("PhysicalMapping", d.physical_mapping),
-                    a("PhysicalTypeName", &d.physical_type_name),
-                ],
-                vec![],
-            ))
-        })
-        .collect();
-    let datatypes_el = el("DATATYPES", vec![], datatypes);
+    let datatypes_el = datatypes_element(model);
     let metadata = el("METADATA", vec![], vec![]);
 
     let mut doc = Document {

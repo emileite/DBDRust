@@ -24,6 +24,11 @@ export interface Datatype {
   synonym_group: number;
   physical_mapping: boolean;
   physical_type_name: string;
+  description: string;
+  edit_params_as_string: boolean;
+  params: string[];
+  option_names: string[];
+  option_defaults: boolean[];
 }
 
 export interface Column {

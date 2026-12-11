@@ -1,5 +1,6 @@
 import type {
   Column,
+  Datatype,
   Index,
   Model,
   ModelImage,
@@ -728,4 +729,55 @@ export function pasteImage(model: Model, source: ModelImage): Model {
     y: source.y + 30,
   });
   return next;
+}
+
+// ---- Datatypes ----
+
+export function addDatatype(model: Model): Model {
+  const next = clone(model);
+  const used = new Set(next.datatypes.map((d) => d.type_name.toLowerCase()));
+  let n = 1;
+  while (used.has(`newtype_${n}`)) n += 1;
+  next.datatypes.push({
+    id: nextId(next),
+    id_group: 0,
+    type_name: `NEWTYPE_${n}`,
+    param_count: 0,
+    option_count: 0,
+    param_required: false,
+    synonym_group: 0,
+    physical_mapping: false,
+    physical_type_name: "",
+    description: "",
+    edit_params_as_string: false,
+    params: [],
+    option_names: [],
+    option_defaults: [],
+  });
+  return next;
+}
+
+export function updateDatatype(
+  model: Model,
+  datatypeId: number,
+  patch: Partial<Datatype>,
+): Model {
+  const next = clone(model);
+  const datatype = next.datatypes.find((d) => d.id === datatypeId);
+  if (datatype) Object.assign(datatype, patch);
+  return next;
+}
+
+export function deleteDatatype(model: Model, datatypeId: number): Model {
+  const next = clone(model);
+  next.datatypes = next.datatypes.filter((d) => d.id !== datatypeId);
+  return next;
+}
+
+export function datatypeUsage(model: Model, datatypeId: number): number {
+  return model.tables.reduce(
+    (count, table) =>
+      count + table.columns.filter((c) => c.id_datatype === datatypeId).length,
+    0,
+  );
 }

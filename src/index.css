@@ -1123,3 +1123,22 @@ code {
   align-items: center;
   gap: 6px;
 }
+
+/* ---- Datatypes palette ---- */
+.datatypes-palette {
+  height: 180px;
+}
+
+.palette-add {
+  margin-left: auto;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  background: #334155;
+  color: #f8fafc;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}

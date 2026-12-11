@@ -136,17 +136,46 @@ pub struct Datatype {
     pub synonym_group: i32,
     pub physical_mapping: bool,
     pub physical_type_name: String,
+    /// Human-readable description (DBDesigner `Description`).
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub edit_params_as_string: bool,
+    /// Names of the type parameters in order (e.g. `length`, `decimals`).
+    #[serde(default)]
+    pub params: Vec<String>,
     /// Names of the type options in order (e.g. `UNSIGNED`, `ZEROFILL` for MySQL).
     pub option_names: Vec<String>,
+    /// Default selected state for each option.
+    #[serde(default)]
+    pub option_defaults: Vec<bool>,
 }
 
 impl Datatype {
     pub fn from_element(el: &Element) -> Self {
+        let params = el
+            .child("PARAMS")
+            .map(|p| {
+                p.children_named("PARAM")
+                    .map(|param| attr_string(param, "Name"))
+                    .collect()
+            })
+            .unwrap_or_default();
+
         let option_names = el
             .child("OPTIONS")
             .map(|o| {
                 o.children_named("OPTION")
                     .map(|opt| attr_string(opt, "Name"))
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        let option_defaults = el
+            .child("OPTIONS")
+            .map(|o| {
+                o.children_named("OPTION")
+                    .map(|opt| attr_bool(opt, "Default", false))
                     .collect()
             })
             .unwrap_or_default();
@@ -161,7 +190,11 @@ impl Datatype {
             synonym_group: attr_i32(el, "SynonymGroup", 0),
             physical_mapping: attr_bool(el, "PhysicalMapping", false),
             physical_type_name: attr_string(el, "PhysicalTypeName"),
+            description: attr_string(el, "Description"),
+            edit_params_as_string: attr_bool(el, "EditParamsAsString", false),
+            params,
             option_names,
+            option_defaults,
         }
     }
 

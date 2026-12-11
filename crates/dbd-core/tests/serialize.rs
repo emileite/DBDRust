@@ -167,3 +167,16 @@ fn apply_model_preserves_relation_details() {
         .any(|r| r.optional_start && r.optional_end));
     assert!(model2.relations.iter().any(|r| !r.comments.is_empty()));
 }
+
+#[test]
+fn apply_model_preserves_datatypes() {
+    let (mut doc, model) = load("order.xml");
+    assert_eq!(model.datatypes.len(), 36);
+    assert!(model.datatypes.iter().any(|d| !d.params.is_empty()));
+    assert!(model.datatypes.iter().any(|d| !d.option_names.is_empty()));
+
+    apply_model(&mut doc, &model);
+    let reparsed = Document::parse(&doc.to_xml_string()).expect("re-parse");
+    let model2 = Model::from_document(&reparsed);
+    assert_eq!(model2.datatypes, model.datatypes);
+}

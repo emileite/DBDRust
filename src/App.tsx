@@ -29,6 +29,7 @@ import { pickImage } from "./lib/images";
 import MenuBar, { type Menu } from "./components/MenuBar";
 import ToolsPalette from "./components/ToolsPalette";
 import ModelPalette from "./components/ModelPalette";
+import DatatypesPalette from "./components/DatatypesPalette";
 import StatusBar from "./components/StatusBar";
 import DiagramCanvas from "./components/DiagramCanvas";
 import TableEditor from "./components/TableEditor";
@@ -36,6 +37,7 @@ import RelationEditor from "./components/RelationEditor";
 import NoteEditor from "./components/NoteEditor";
 import ImageEditor from "./components/ImageEditor";
 import RegionEditor from "./components/RegionEditor";
+import DatatypeEditor from "./components/DatatypeEditor";
 import ExportSqlDialog from "./components/ExportSqlDialog";
 
 type SingleObject =
@@ -97,6 +99,7 @@ export default function App() {
     selectedNoteId,
     selectedImageId,
     selectedRegionId,
+    selectedDatatypeId,
     past,
     future,
     display,
@@ -116,6 +119,7 @@ export default function App() {
   const [exportMode, setExportMode] = useState<ScriptMode | null>(null);
   const [showTools, setShowTools] = useState(true);
   const [showModelPalette, setShowModelPalette] = useState(true);
+  const [showDatatypesPalette, setShowDatatypesPalette] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
   async function handleOpen() {
@@ -732,7 +736,11 @@ export default function App() {
         },
         { label: "Tools", enabled: false },
         { label: "Navigator / Info", enabled: false },
-        { label: "Datatypes", enabled: false },
+        {
+          label: "Datatypes",
+          checked: showDatatypesPalette,
+          onClick: () => setShowDatatypesPalette((v) => !v),
+        },
         {
           label: "DB Model",
           checked: showModelPalette,
@@ -807,8 +815,16 @@ export default function App() {
                   onSelectTable={(id) => useModelStore.getState().selectTable(id)}
                 />
               )}
+              {showDatatypesPalette && (
+                <DatatypesPalette
+                  model={loaded.model}
+                  selectedDatatypeId={selectedDatatypeId}
+                />
+              )}
               <div className="editor-slot">
-                {selectedTableId !== null ? (
+                {selectedDatatypeId !== null ? (
+                  <DatatypeEditor />
+                ) : selectedTableId !== null ? (
                   <TableEditor />
                 ) : selectedRelationId !== null ? (
                   <RelationEditor />
