@@ -529,6 +529,27 @@ impl Region {
     }
 }
 
+/// A stored SQL command / history entry (`<QUERYRECORD>`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct QueryCommand {
+    #[serde(default)]
+    pub sql_cmd_type: i32,
+    #[serde(default)]
+    pub stored_position: String,
+    #[serde(default)]
+    pub sql_text: String,
+}
+
+impl QueryCommand {
+    pub fn from_element(el: &Element) -> Self {
+        Self {
+            sql_cmd_type: attr_i32(el, "SQLCmdType", 0),
+            stored_position: attr_string(el, "StoredPosition"),
+            sql_text: attr_string(el, "SQLText"),
+        }
+    }
+}
+
 /// Typed model assembled from a [`Document`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Model {
@@ -544,6 +565,8 @@ pub struct Model {
     pub images: Vec<ImageObj>,
     #[serde(default)]
     pub regions: Vec<Region>,
+    #[serde(default)]
+    pub query_commands: Vec<QueryCommand>,
 }
 
 impl Model {
@@ -595,6 +618,16 @@ impl Model {
             })
             .unwrap_or_default();
 
+        let query_commands = find_container(root, "QUERYDATA")
+            .and_then(|q| q.child("QUERYRECORDS"))
+            .map(|records| {
+                records
+                    .children_named("QUERYRECORD")
+                    .map(QueryCommand::from_element)
+                    .collect()
+            })
+            .unwrap_or_default();
+
         let regions = find_container(root, "REGIONS")
             .map(|r| {
                 r.children_named("REGION")
@@ -612,6 +645,7 @@ impl Model {
             notes,
             images,
             regions,
+            query_commands,
         }
     }
 

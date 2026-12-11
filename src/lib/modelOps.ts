@@ -6,6 +6,7 @@ import type {
   ModelImage,
   ModelSummary,
   Note,
+  QueryCommand,
   Region,
   Relation,
   Table,
@@ -781,4 +782,32 @@ export function datatypeUsage(model: Model, datatypeId: number): number {
       count + table.columns.filter((c) => c.id_datatype === datatypeId).length,
     0,
   );
+}
+
+// ---- Query commands / history ----
+
+export function addQueryCommand(
+  model: Model,
+  sql: string,
+  position?: string,
+): Model {
+  const next = clone(model);
+  next.query_commands.push({
+    sql_cmd_type: 4,
+    stored_position:
+      position ?? `SQL Commands/${new Date().toLocaleString("en-US")}`,
+    sql_text: sql,
+  });
+  return next;
+}
+
+export function deleteQueryCommand(model: Model, index: number): Model {
+  const next = clone(model);
+  next.query_commands = next.query_commands.filter((_, i) => i !== index);
+  return next;
+}
+
+export function queryCommandLabel(command: QueryCommand): string {
+  const text = command.sql_text.replace(/\s+/g, " ").trim();
+  return text.length > 60 ? `${text.slice(0, 60)}…` : text;
 }

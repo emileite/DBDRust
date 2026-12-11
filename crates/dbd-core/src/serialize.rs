@@ -4,7 +4,9 @@
 //! notes, images, plugin/query data) stays untouched. This lets the app persist
 //! canvas edits while preserving the rest of the loaded file.
 
-use crate::model::{Column, Datatype, ImageObj, Index, Model, Note, Region, Relation, Table};
+use crate::model::{
+    Column, Datatype, ImageObj, Index, Model, Note, QueryCommand, Region, Relation, Table,
+};
 use crate::xml::{Child, Document, Element};
 
 fn el(name: &str, attributes: Vec<(String, String)>, children: Vec<Child>) -> Element {
@@ -263,6 +265,31 @@ fn region_element(region: &Region, order_pos: i32) -> Element {
     )
 }
 
+fn query_record_element(command: &QueryCommand) -> Element {
+    el(
+        "QUERYRECORD",
+        vec![
+            a_int("SQLCmdType", command.sql_cmd_type),
+            a("StoredPosition", &command.stored_position),
+            a("SQLText", &command.sql_text),
+        ],
+        vec![],
+    )
+}
+
+fn query_data_element(model: &Model) -> Element {
+    let records = model
+        .query_commands
+        .iter()
+        .map(|command| Child::Element(query_record_element(command)))
+        .collect();
+    el(
+        "QUERYDATA",
+        vec![],
+        vec![Child::Element(el("QUERYRECORDS", vec![], records))],
+    )
+}
+
 fn datatype_element(datatype: &Datatype) -> Element {
     let mut children = Vec::new();
     if !datatype.params.is_empty() {
@@ -427,6 +454,8 @@ pub fn apply_model(doc: &mut Document, model: &Model) {
     if let Child::Element(settings) = &mut doc.root.children[settings_index] {
         set_child(settings, datatypes_element(model));
     }
+
+    set_child(&mut doc.root, query_data_element(model));
 }
 
 /// Builds a fresh DBDesigner document from a model (used for reverse-engineered models).

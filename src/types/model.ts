@@ -133,6 +133,12 @@ export interface Region {
   comments: string;
 }
 
+export interface QueryCommand {
+  sql_cmd_type: number;
+  stored_position: string;
+  sql_text: string;
+}
+
 export interface Model {
   settings: GlobalSettings;
   table_prefixes: string[];
@@ -142,6 +148,7 @@ export interface Model {
   notes: Note[];
   images: ModelImage[];
   regions: Region[];
+  query_commands: QueryCommand[];
 }
 
 export interface ModelSummary {

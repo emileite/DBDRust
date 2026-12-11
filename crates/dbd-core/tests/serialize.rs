@@ -180,3 +180,14 @@ fn apply_model_preserves_datatypes() {
     let model2 = Model::from_document(&reparsed);
     assert_eq!(model2.datatypes, model.datatypes);
 }
+
+#[test]
+fn apply_model_preserves_query_commands() {
+    let (mut doc, model) = load("order.xml");
+    assert_eq!(model.query_commands.len(), 11);
+
+    apply_model(&mut doc, &model);
+    let reparsed = Document::parse(&doc.to_xml_string()).expect("re-parse");
+    let model2 = Model::from_document(&reparsed);
+    assert_eq!(model2.query_commands, model.query_commands);
+}

@@ -1266,3 +1266,53 @@ code {
   color: #94a3b8;
   font-style: italic;
 }
+
+/* ---- Query saved commands ---- */
+.query-saved {
+  flex: none;
+  font-size: 11px;
+  color: #334155;
+}
+
+.query-saved summary {
+  cursor: pointer;
+}
+
+.query-saved-list {
+  max-height: 90px;
+  overflow: auto;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.query-saved-row {
+  display: flex;
+  gap: 4px;
+}
+
+.query-saved-load {
+  flex: 1;
+  overflow: hidden;
+  padding: 2px 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #fff;
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.query-saved-del {
+  padding: 2px 6px;
+  border: 1px solid #fca5a5;
+  border-radius: 4px;
+  background: #fff;
+  color: #b91c1c;
+  cursor: pointer;
+}

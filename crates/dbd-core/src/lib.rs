@@ -12,7 +12,7 @@ pub mod xml;
 
 pub use model::{
     Column, Datatype, GlobalSettings, ImageObj, Index, IndexColumn, Model, ModelSummary, Note,
-    Region, Relation, Table,
+    QueryCommand, Region, Relation, Table,
 };
 pub use query::{query_sqlite, QueryResult};
 pub use reverse::reverse_engineer_sqlite;

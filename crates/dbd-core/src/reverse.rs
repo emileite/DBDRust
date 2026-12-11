@@ -78,6 +78,7 @@ pub fn reverse_engineer_sqlite(path: &str) -> Result<Model, String> {
         notes: Vec::new(),
         images: Vec::new(),
         regions: Vec::new(),
+        query_commands: Vec::new(),
     };
 
     let mut next_id: i32 = 1;

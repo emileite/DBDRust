@@ -1,6 +1,12 @@
 import { useState } from "react";
-import { Database, Play } from "lucide-react";
+import { Database, Play, Save, Trash2 } from "lucide-react";
 import { querySqlite } from "../lib/tauri";
+import {
+  addQueryCommand,
+  deleteQueryCommand,
+  queryCommandLabel,
+} from "../lib/modelOps";
+import { useModelStore } from "../state/useModelStore";
 import type { QueryResult } from "../types/query";
 
 interface Props {
@@ -9,12 +15,15 @@ interface Props {
 }
 
 export default function QueryPanel({ path, onPick }: Props) {
+  const loaded = useModelStore((s) => s.loaded);
   const [sql, setSql] = useState(
     "SELECT name, type FROM sqlite_master ORDER BY name;",
   );
   const [result, setResult] = useState<QueryResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+
+  const commands = loaded?.model.query_commands ?? [];
 
   async function run() {
     if (!path) {
@@ -25,11 +34,38 @@ export default function QueryPanel({ path, onPick }: Props) {
     setError(null);
     try {
       setResult(await querySqlite(path, sql));
+      const state = useModelStore.getState();
+      if (state.loaded && sql.trim()) {
+        const model = state.loaded.model;
+        const last = model.query_commands[model.query_commands.length - 1];
+        if (!last || last.sql_text.trim() !== sql.trim()) {
+          state.updateModel(
+            addQueryCommand(
+              model,
+              sql,
+              `History/SQLCmd ${new Date().toLocaleString("en-US")}`,
+            ),
+          );
+        }
+      }
     } catch (e) {
       setError(String(e));
       setResult(null);
     } finally {
       setRunning(false);
+    }
+  }
+
+  function saveCommand() {
+    const state = useModelStore.getState();
+    if (!state.loaded || !sql.trim()) return;
+    state.updateModel(addQueryCommand(state.loaded.model, sql));
+  }
+
+  function removeCommand(index: number) {
+    const state = useModelStore.getState();
+    if (state.loaded) {
+      state.updateModel(deleteQueryCommand(state.loaded.model, index));
     }
   }
 
@@ -44,6 +80,10 @@ export default function QueryPanel({ path, onPick }: Props) {
           {shortPath ?? "Choose SQLite database..."}
         </button>
         <span className="muted">{path ?? "no database selected"}</span>
+        <button onClick={saveCommand} title="Save SQL command">
+          <Save size={14} strokeWidth={1.75} />
+          Save
+        </button>
         <button
           className="query-exec"
           onClick={run}
@@ -53,6 +93,33 @@ export default function QueryPanel({ path, onPick }: Props) {
           {running ? "Running..." : "Execute (F9)"}
         </button>
       </div>
+
+      <details className="query-saved">
+        <summary>Saved commands ({commands.length})</summary>
+        <div className="query-saved-list">
+          {commands.map((command, index) => (
+            <div className="query-saved-row" key={index}>
+              <button
+                className="query-saved-load"
+                title={command.stored_position}
+                onClick={() => setSql(command.sql_text)}
+              >
+                {queryCommandLabel(command)}
+              </button>
+              <button
+                className="query-saved-del"
+                title="Delete command"
+                onClick={() => removeCommand(index)}
+              >
+                <Trash2 size={12} strokeWidth={1.75} />
+              </button>
+            </div>
+          ))}
+          {commands.length === 0 && (
+            <div className="muted">No saved commands.</div>
+          )}
+        </div>
+      </details>
 
       {error && <div className="error">Error: {error}</div>}
 
