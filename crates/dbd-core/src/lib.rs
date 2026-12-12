@@ -4,6 +4,7 @@
 //! XML format plus a typed [`Model`] view on top of it.
 
 pub mod data_import;
+pub mod db_storage;
 pub mod html_report;
 pub mod model;
 pub mod mysql_db;
@@ -17,6 +18,7 @@ pub mod sync;
 pub mod xml;
 
 pub use data_import::csv_to_inserts;
+pub use db_storage::{list_models_sqlite, load_model_sqlite, save_model_sqlite, StoredModelInfo};
 pub use html_report::generate_html_report;
 pub use model::{
     Column, Datatype, GlobalSettings, ImageObj, Index, IndexColumn, Model, ModelSummary, Note,

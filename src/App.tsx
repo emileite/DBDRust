@@ -53,6 +53,7 @@ import QueryPanel from "./components/QueryPanel";
 import MysqlConnectionDialog from "./components/MysqlConnectionDialog";
 import OdbcConnectionDialog from "./components/OdbcConnectionDialog";
 import DataImporterDialog from "./components/DataImporterDialog";
+import DatabaseStorageDialog from "./components/DatabaseStorageDialog";
 import ConnectionsDialog from "./components/ConnectionsDialog";
 import StatusBar from "./components/StatusBar";
 import DiagramCanvas from "./components/DiagramCanvas";
@@ -166,6 +167,7 @@ export default function App() {
   const [connections, setConnections] = useState<SavedConnection[]>([]);
   const [connectionsOpen, setConnectionsOpen] = useState(false);
   const [dataImporterOpen, setDataImporterOpen] = useState(false);
+  const [dbStorageOpen, setDbStorageOpen] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
   async function handleOpen() {
@@ -892,7 +894,11 @@ export default function App() {
       items: [
         { label: "New", enabled: false },
         { label: "Open...", shortcut: "Ctrl+O", onClick: handleOpen },
-        { label: "Open from Database...", enabled: false },
+        {
+          label: "Open from Database...",
+          onClick: () => setDbStorageOpen(true),
+          enabled: !busy,
+        },
         { label: "Open recent", enabled: false },
         { separator: true },
         {
@@ -903,7 +909,11 @@ export default function App() {
         { separator: true },
         { label: "Save", shortcut: "Ctrl+S", onClick: handleSave, enabled: !!loaded },
         { label: "Save As...", enabled: false },
-        { label: "Save in Database...", enabled: false },
+        {
+          label: "Save in Database...",
+          onClick: () => setDbStorageOpen(true),
+          enabled: !!loaded && !busy,
+        },
         { label: "Close", onClick: clear, enabled: !!loaded },
         {
           label: "Close All",
@@ -1354,6 +1364,13 @@ export default function App() {
         />
       )}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
+
+      {dbStorageOpen && (
+        <DatabaseStorageDialog
+          initialPath={sqlitePath}
+          onClose={() => setDbStorageOpen(false)}
+        />
+      )}
 
       {dataImporterOpen && loaded && (
         <DataImporterDialog

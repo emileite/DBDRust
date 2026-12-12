@@ -26,7 +26,11 @@ pub fn run() {
             commands::html_report,
             commands::read_text_file,
             commands::csv_to_inserts,
-            commands::simple_web_front
+            commands::simple_web_front,
+            commands::serialize_model,
+            commands::save_model_sqlite,
+            commands::list_models_sqlite,
+            commands::load_model_from_db
         ])
         .run(tauri::generate_context!())
         .expect("error while running DBDRust");

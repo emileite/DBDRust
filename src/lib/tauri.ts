@@ -4,7 +4,7 @@ import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import type { LoadedModel, Model } from "../types/model";
 import type { ExportOptions } from "../types/export";
 import type { QueryResult, SyncReport } from "../types/query";
-import type { SavedConnection } from "../types/connection";
+import type { SavedConnection, StoredModelInfo } from "../types/connection";
 
 /** Opens the native file picker and loads a DBDesigner XML model. */
 export async function openModelDialog(): Promise<LoadedModel | null> {
@@ -130,6 +130,36 @@ export function csvToInserts(
     tableName,
     columns,
   });
+}
+
+/** Applies edited model data to XML and returns the serialized result. */
+export function serializeModel(
+  xml: string,
+  model: Model | null,
+): Promise<string> {
+  return invoke<string>("serialize_model", { xml, model });
+}
+
+/** Saves a model XML inside a SQLite database. */
+export function saveModelSqlite(
+  path: string,
+  name: string,
+  xml: string,
+): Promise<void> {
+  return invoke<void>("save_model_sqlite", { path, name, xml });
+}
+
+/** Lists models stored in a SQLite database. */
+export function listModelsSqlite(path: string): Promise<StoredModelInfo[]> {
+  return invoke<StoredModelInfo[]>("list_models_sqlite", { path });
+}
+
+/** Loads a model stored in a SQLite database. */
+export function loadModelFromDb(
+  path: string,
+  name: string,
+): Promise<LoadedModel> {
+  return invoke<LoadedModel>("load_model_from_db", { path, name });
 }
 
 /** Generates a PHP SimpleWebFront from the model. */

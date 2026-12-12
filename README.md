@@ -14,9 +14,9 @@ Este projeto é **inspirado no excelente software de desenho de banco de dados
 > MySQL/MariaDB, SQLite, PostgreSQL, Oracle e SQL Server; conexões SQLite/MySQL/ODBC;
 > reverse engineering; query mode; sincronização; BLOB; imagens). P3 implementado em grande
 > parte: exportação PNG/PDF/impressão, dialetos Oracle/SQL Server, plugins HTML Report/
-> DataImporter/SimpleWebFront, multi-documentos (abas) e Add/Link Model. Faltam: plugin Demo,
-> Save in DB, i18n, validação ODBC com driver e alterações de colunas no sync. Detalhes em
-> `GAP-ANALYSIS.md`.
+> DataImporter/SimpleWebFront, multi-documentos (abas), Add/Link Model e Save/Open in Database
+> (SQLite). Faltam: plugin Demo, i18n, validação ODBC com driver e alterações de colunas no
+> sync. Detalhes em `GAP-ANALYSIS.md`.
 
 ---
 
@@ -122,6 +122,8 @@ serializá-lo de volta sem perda.
   por aba ativa (o histórico reinicia ao trocar de documento).
 - **Add / Link Model**: *File → Add / Link Model* mescla outro modelo no atual (novos IDs,
   nomes únicos e deslocamento).
+- **Save/Open in Database (SQLite)**: *File → Save in Database...* / *Open from Database...*
+  guarda e carrega modelos na tabela `dbd_models` de um arquivo SQLite.
 - **Sincronização SQLite/MySQL** (*Database → Database Synchronisation...* / *Synchronise
   MySQL...*): cria tabelas/colunas ausentes; opções **drop extra tables** removem tabelas fora
   do modelo (com confirmação). *MySQL não validado em servidor real.*

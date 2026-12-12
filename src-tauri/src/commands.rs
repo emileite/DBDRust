@@ -234,3 +234,37 @@ pub fn csv_to_inserts(
 pub fn simple_web_front(model: Model) -> Result<String, String> {
     Ok(dbd_core::generate_simple_web_front(&model))
 }
+
+/// Applies an edited model to the XML and returns the serialized result.
+#[tauri::command]
+pub fn serialize_model(xml: String, model: Option<Model>) -> Result<String, String> {
+    let mut doc = Document::parse(&xml).map_err(|e| format!("invalid XML: {e}"))?;
+    if let Some(model) = &model {
+        apply_model(&mut doc, model);
+    }
+    Ok(doc.to_xml_string())
+}
+
+#[tauri::command]
+pub fn save_model_sqlite(path: String, name: String, xml: String) -> Result<(), String> {
+    dbd_core::save_model_sqlite(&path, &name, &xml)
+}
+
+#[tauri::command]
+pub fn list_models_sqlite(path: String) -> Result<Vec<dbd_core::StoredModelInfo>, String> {
+    dbd_core::list_models_sqlite(&path)
+}
+
+/// Loads a model stored in a SQLite database.
+#[tauri::command]
+pub fn load_model_from_db(path: String, name: String) -> Result<LoadedModel, String> {
+    let xml = dbd_core::load_model_sqlite(&path, &name)?;
+    let doc = Document::parse(&xml).map_err(|e| e.to_string())?;
+    let model = Model::from_document(&doc);
+    let summary = ModelSummary::from_model(&model, &doc);
+    Ok(LoadedModel {
+        summary,
+        model,
+        xml: doc.to_xml_string(),
+    })
+}

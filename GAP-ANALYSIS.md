@@ -113,11 +113,11 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Plugin Demo | Ausente | — |
 | Multi-documentos (abas) | OK | abrir vários modelos, alternar/fechar abas |
 | Add/Link Model | OK | mescla modelo com novos IDs e offset |
-| Save in DB | Ausente | — |
+| Save in DB (SQLite) | OK | File → Open/Save in Database (tabela dbd_models) |
 | Dialetos Oracle / SQL Server | OK (básico) | CREATE TABLE, PK, FK, índices separados, identity; sem triggers/sequences |
 | FireBird | Fora do escopo | removido do MVP |
 
-Testes atuais: 36 (roundtrip, sql, serialize, reverse, query, sync, html_report, data_import, simple_web_front, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 37 (roundtrip, sql, serialize, reverse, query, sync, html_report, data_import, simple_web_front, db_storage, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -147,7 +147,7 @@ Testes atuais: 36 (roundtrip, sql, serialize, reverse, query, sync, html_report,
 ### P3 — extras
 9. Plugins HTML Report, DataImporter e SimpleWebFront feitos; falta Demo.
 10. Exportar modelo como imagem (PNG) e PDF/impressão feitos.
-11. Multi-documentos (abas) e Add/Link Model feitos; falta Save in DB.
+11. Multi-documentos (abas), Add/Link Model e Save in DB (SQLite) feitos.
 12. Dialetos Oracle/SQL Server (básico) feitos; falta internacionalização.
 
 ---
