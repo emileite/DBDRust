@@ -811,3 +811,120 @@ export function queryCommandLabel(command: QueryCommand): string {
   const text = command.sql_text.replace(/\s+/g, " ").trim();
   return text.length > 60 ? `${text.slice(0, 60)}…` : text;
 }
+
+// ---- Add / Link Model ----
+
+export function mergeModel(target: Model, source: Model): Model {
+  const next = clone(target);
+
+  const datatypeMap = new Map<number, number>();
+  for (const datatype of source.datatypes) {
+    let existing = next.datatypes.find(
+      (d) => d.type_name.toLowerCase() === datatype.type_name.toLowerCase(),
+    );
+    if (!existing) {
+      existing = { ...structuredClone(datatype), id: nextId(next) };
+      next.datatypes.push(existing);
+    }
+    datatypeMap.set(datatype.id, existing.id);
+  }
+
+  const tableMap = new Map<number, number>();
+  const usedTableNames = new Set(next.tables.map((t) => t.name.toLowerCase()));
+
+  for (const table of source.tables) {
+    let cursor = nextId(next);
+    const tableId = cursor;
+    cursor += 1;
+
+    const columnIdMap = new Map<number, number>();
+    const columns = table.columns.map((column) => {
+      const id = cursor;
+      cursor += 1;
+      columnIdMap.set(column.id, id);
+      return {
+        ...structuredClone(column),
+        id,
+        id_datatype:
+          datatypeMap.get(column.id_datatype) ?? column.id_datatype,
+      };
+    });
+
+    const indices = table.indices.map((index) => ({
+      ...structuredClone(index),
+      id: cursor++,
+      columns: index.columns.map((ic) => ({
+        ...ic,
+        id_column: columnIdMap.get(ic.id_column) ?? ic.id_column,
+      })),
+    }));
+
+    const name = uniqueName(table.name, usedTableNames);
+    usedTableNames.add(name.toLowerCase());
+    next.tables.push({
+      ...structuredClone(table),
+      id: tableId,
+      name,
+      x: table.x + 40,
+      y: table.y + 40,
+      columns,
+      indices,
+    });
+    tableMap.set(table.id, tableId);
+  }
+
+  for (const relation of source.relations) {
+    const src = tableMap.get(relation.src_table);
+    const dest = tableMap.get(relation.dest_table);
+    if (src === undefined || dest === undefined) continue;
+    next.relations.push({
+      ...structuredClone(relation),
+      id: nextId(next),
+      src_table: src,
+      dest_table: dest,
+    });
+  }
+
+  const usedNoteNames = new Set(next.notes.map((n) => n.name.toLowerCase()));
+  for (const note of source.notes) {
+    const name = uniqueName(note.name, usedNoteNames);
+    usedNoteNames.add(name.toLowerCase());
+    next.notes.push({
+      ...structuredClone(note),
+      id: nextId(next),
+      name,
+      x: note.x + 40,
+      y: note.y + 40,
+    });
+  }
+
+  const usedRegionNames = new Set(
+    next.regions.map((r) => r.name.toLowerCase()),
+  );
+  for (const region of source.regions) {
+    const name = uniqueName(region.name, usedRegionNames);
+    usedRegionNames.add(name.toLowerCase());
+    next.regions.push({
+      ...structuredClone(region),
+      id: nextId(next),
+      name,
+      x: region.x + 40,
+      y: region.y + 40,
+    });
+  }
+
+  const usedImageNames = new Set(next.images.map((i) => i.name.toLowerCase()));
+  for (const image of source.images) {
+    const name = uniqueName(image.name, usedImageNames);
+    usedImageNames.add(name.toLowerCase());
+    next.images.push({
+      ...structuredClone(image),
+      id: nextId(next),
+      name,
+      x: image.x + 40,
+      y: image.y + 40,
+    });
+  }
+
+  return next;
+}

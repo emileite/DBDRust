@@ -33,6 +33,7 @@ import {
   deleteRegion,
   deleteRelation,
   deleteTable,
+  mergeModel,
   pasteImage,
   pasteNote,
   pasteRegion,
@@ -177,6 +178,20 @@ export default function App() {
       setError(String(e));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleAddModel() {
+    try {
+      const source = await openModelDialog();
+      const state = useModelStore.getState();
+      if (!source || !state.loaded) return;
+      state.updateModel(mergeModel(state.loaded.model, source.model));
+      setSaveInfo(
+        `Added model "${source.summary.model_name || "(untitled)"}".`,
+      );
+    } catch (e) {
+      setError(String(e));
     }
   }
 
@@ -880,7 +895,11 @@ export default function App() {
         { label: "Open from Database...", enabled: false },
         { label: "Open recent", enabled: false },
         { separator: true },
-        { label: "Add / Link Model", enabled: false },
+        {
+          label: "Add / Link Model",
+          onClick: handleAddModel,
+          enabled: !!loaded && !busy,
+        },
         { separator: true },
         { label: "Save", shortcut: "Ctrl+S", onClick: handleSave, enabled: !!loaded },
         { label: "Save As...", enabled: false },

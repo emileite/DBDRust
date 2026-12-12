@@ -112,7 +112,8 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Plugin SimpleWebFront | OK | gera front-end PHP simples |
 | Plugin Demo | Ausente | — |
 | Multi-documentos (abas) | OK | abrir vários modelos, alternar/fechar abas |
-| Add/Link Model, Save in DB | Ausente | — |
+| Add/Link Model | OK | mescla modelo com novos IDs e offset |
+| Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server | OK (básico) | CREATE TABLE, PK, FK, índices separados, identity; sem triggers/sequences |
 | FireBird | Fora do escopo | removido do MVP |
 
@@ -146,7 +147,7 @@ Testes atuais: 36 (roundtrip, sql, serialize, reverse, query, sync, html_report,
 ### P3 — extras
 9. Plugins HTML Report, DataImporter e SimpleWebFront feitos; falta Demo.
 10. Exportar modelo como imagem (PNG) e PDF/impressão feitos.
-11. Multi-documentos (abas) feito; faltam Add/Link Model e Save in DB.
+11. Multi-documentos (abas) e Add/Link Model feitos; falta Save in DB.
 12. Dialetos Oracle/SQL Server (básico) feitos; falta internacionalização.
 
 ---
