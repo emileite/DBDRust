@@ -10,11 +10,12 @@ Este projeto é **inspirado no excelente software de desenho de banco de dados
 [DBDesigner Fork](https://github.com/joaopauloschuler/dbdesigner-fork), como uma forma de
 **manter vivo o legado** do DBDesigner original.
 
-> **Status: MVP funcional.** Fases 0–4 concluídas e **persistência das edições** implementada:
-> leitura/gravação do XML, geração de SQL (MySQL/MariaDB, SQLite, PostgreSQL), canvas com
-> edição de tabelas/colunas, relações e índices, salvamento das edições no XML e
-> empacotamento (.deb, .rpm, AppImage). O núcleo do MVP está completo; restam itens de
-> backlog (dialetos Oracle/SQL Server, engenharia reversa, plugins, etc.).
+> **Status: MVP em evolução.** P1 e P2 implementados e validados (modelagem, SQL para
+> MySQL/MariaDB, SQLite, PostgreSQL, Oracle e SQL Server; conexões SQLite/MySQL/ODBC;
+> reverse engineering; query mode; sincronização; BLOB; imagens). P3 em andamento
+> (exportação PNG; faltam plugins, PDF/impressão, multi-documentos, i18n). Pendências de
+> validação: ODBC com driver real e alterações de colunas no sync. Detalhes em
+> `GAP-ANALYSIS.md`.
 
 ---
 
@@ -67,7 +68,8 @@ serializá-lo de volta sem perda.
 - **Geração de SQL** (`crates/dbd-core/src/sql.rs`) fiel ao original: `CREATE TABLE`,
   colunas (PK, NOT NULL, default, auto-increment por SGBD), índices, chaves estrangeiras
   com `ON DELETE/UPDATE`, comentários (MySQL), engine, e `DROP TABLE` com ordenação por
-  dependência de FK. Dialetos: **MySQL/MariaDB**, **SQLite** e **PostgreSQL**. Modos:
+  dependência de FK. Dialetos: **MySQL/MariaDB**, **SQLite**, **PostgreSQL**, **Oracle** e
+  **SQL Server** (básico). Modos:
   Creates / Drops / Optimize / Repair.
 - **App Tauri + React** com layout próximo do original: **menu bar**
   (File/Edit/Display/Database/Plugins/Options/Windows/Help), **barra de ferramentas lateral**

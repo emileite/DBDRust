@@ -108,9 +108,10 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Exportar imagem (PNG) | OK | File → Save Model as Image... (view atual) |
 | Plugins, PDF/impressão | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
-| Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
+| Dialetos Oracle / SQL Server | OK (básico) | CREATE TABLE, PK, FK, índices separados, identity; sem triggers/sequences |
+| FireBird | Fora do escopo | removido do MVP |
 
-Testes atuais: 31 (roundtrip, sql, serialize, reverse, query, sync, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 32 (roundtrip, sql, serialize, reverse, query, sync, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -141,7 +142,7 @@ Testes atuais: 31 (roundtrip, sql, serialize, reverse, query, sync, mysql em CI)
 9. Plugins (HTML Report, DataImporter, SimpleWebFront).
 10. Exportar modelo como imagem (PNG) feito; faltam PDF e impressão.
 11. Multi-documentos, Add/Link Model, Save in DB.
-12. Dialetos Oracle/SQL Server; internacionalização.
+12. Dialetos Oracle/SQL Server (básico) feitos; falta internacionalização.
 
 ---
 

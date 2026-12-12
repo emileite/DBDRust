@@ -17,6 +17,8 @@ const DIALECTS: { value: Dialect; label: string }[] = [
   { value: "my_sql", label: "MySQL/MariaDB" },
   { value: "sqlite", label: "SQLite" },
   { value: "postgres", label: "PostgreSQL" },
+  { value: "oracle", label: "Oracle" },
+  { value: "sql_server", label: "SQL Server" },
 ];
 
 const MODES: { value: ScriptMode; label: string }[] = [

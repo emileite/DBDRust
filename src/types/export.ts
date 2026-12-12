@@ -1,6 +1,11 @@
 // Mirrors crates/dbd-core/src/sql.rs (serde snake_case).
 
-export type Dialect = "my_sql" | "sqlite" | "postgres";
+export type Dialect =
+  | "my_sql"
+  | "sqlite"
+  | "postgres"
+  | "oracle"
+  | "sql_server";
 export type ScriptMode = "creates" | "drops" | "optimize" | "repair";
 
 export interface ExportOptions {
