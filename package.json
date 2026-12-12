@@ -1,7 +1,7 @@
 {
   "name": "dbdrust",
   "private": true,
-  "version": "0.6.1",
+  "version": "0.6.2",
   "type": "module",
   "description": "Rust + Tauri port of DBDesigner Fork (MVP)",
   "license": "GPL-3.0-only",
@@ -17,6 +17,7 @@
     "@tauri-apps/plugin-dialog": "^2",
     "@xyflow/react": "^12",
     "html-to-image": "^1.11.13",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.89.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

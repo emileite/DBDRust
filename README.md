@@ -110,6 +110,7 @@ serializá-lo de volta sem perda.
   comandos/histórico (persistidos no XML), **query builder** (arraste tabelas para gerar
   `SELECT`/`JOIN`) e **BLOB viewer/save/edit** (edição no SQLite via `rowid`).
 - **Exportar imagem**: *File → Save Model as Image...* exporta o canvas atual em PNG.
+- **PDF/impressão**: *File → Export PDF...* gera um PDF A4; *File → Print...* imprime o canvas.
 - **Sincronização SQLite/MySQL** (*Database → Database Synchronisation...* / *Synchronise
   MySQL...*): cria tabelas/colunas ausentes; opções **drop extra tables** removem tabelas fora
   do modelo (com confirmação). *MySQL não validado em servidor real.*

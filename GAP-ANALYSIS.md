@@ -106,7 +106,8 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | ODBC | Parcial (não validado) | reverse via INFORMATION_SCHEMA + query; requer driver/DSN |
 | Query mode (SQLite/MySQL) | OK | editor, execução, grid, DML, comandos/histórico, builder, BLOB viewer/save/edit (SQLite via rowid); validado em SQLite e MySQL 8 |
 | Exportar imagem (PNG) | OK | File → Save Model as Image... (view atual) |
-| Plugins, PDF/impressão | Ausente | — |
+| Export PDF / Print | OK | PNG em PDF A4; Print via window.print |
+| Plugins | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server | OK (básico) | CREATE TABLE, PK, FK, índices separados, identity; sem triggers/sequences |
 | FireBird | Fora do escopo | removido do MVP |
@@ -140,7 +141,7 @@ Testes atuais: 32 (roundtrip, sql, serialize, reverse, query, sync, mysql em CI)
 
 ### P3 — extras
 9. Plugins (HTML Report, DataImporter, SimpleWebFront).
-10. Exportar modelo como imagem (PNG) feito; faltam PDF e impressão.
+10. Exportar modelo como imagem (PNG) e PDF/impressão feitos.
 11. Multi-documentos, Add/Link Model, Save in DB.
 12. Dialetos Oracle/SQL Server (básico) feitos; falta internacionalização.
 

@@ -1533,3 +1533,26 @@ code {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ---- Print ---- */
+@media print {
+  .menubar,
+  .tools-palette,
+  .right-column,
+  .statusbar,
+  .query-panel {
+    display: none !important;
+  }
+
+  .app,
+  .workspace-root,
+  .main-row,
+  .canvas-column {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .diagram-canvas {
+    height: 100vh !important;
+  }
+}

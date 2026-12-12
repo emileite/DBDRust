@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { jsPDF } from "jspdf";
 import { toPng } from "html-to-image";
 import { useModelStore, type ColumnLevel } from "./state/useModelStore";
 import {
@@ -14,6 +15,7 @@ import {
   saveConnections,
   saveImageDialog,
   saveModelDialog,
+  savePdfDialog,
   syncMysql,
   syncSqliteDialog,
 } from "./lib/tauri";
@@ -387,6 +389,61 @@ export default function App() {
       if (selected) setSqlitePath(selected);
     } catch (e) {
       setError(String(e));
+    }
+  }
+
+  async function handleExportPdf() {
+    const element = document.querySelector<HTMLElement>(".diagram-canvas");
+    const state = useModelStore.getState();
+    if (!element || !state.loaded) return;
+    setBusy(true);
+    try {
+      state.viewport?.fitView();
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      const dataUrl = await toPng(element, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: "#ffffff",
+      });
+
+      const image = new Image();
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error("could not render image"));
+        image.src = dataUrl;
+      });
+
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "pt",
+        format: "a4",
+      });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 24;
+      const maxWidth = pageWidth - margin * 2;
+      const maxHeight = pageHeight - margin * 2;
+      const ratio = Math.min(
+        maxWidth / image.naturalWidth,
+        maxHeight / image.naturalHeight,
+      );
+      const width = image.naturalWidth * ratio;
+      const height = image.naturalHeight * ratio;
+      pdf.addImage(
+        dataUrl,
+        "PNG",
+        margin + (maxWidth - width) / 2,
+        margin + (maxHeight - height) / 2,
+        width,
+        height,
+      );
+
+      const path = await savePdfDialog(pdf.output("datauristring"));
+      if (path) setSaveInfo(`PDF saved to ${path}`);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -819,6 +876,11 @@ export default function App() {
               onClick: handleExportImage,
               enabled: !!loaded && !busy,
             },
+            {
+              label: "Export PDF...",
+              onClick: handleExportPdf,
+              enabled: !!loaded && !busy,
+            },
             { label: "Export Selected Objects as Image...", enabled: false },
           ],
         },
@@ -828,7 +890,11 @@ export default function App() {
         },
         { separator: true },
         { label: "Page Setup...", enabled: false },
-        { label: "Print...", enabled: false },
+        {
+          label: "Print...",
+          onClick: () => window.print(),
+          enabled: !!loaded,
+        },
         { separator: true },
         { label: "Exit", enabled: false },
       ],

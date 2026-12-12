@@ -101,6 +101,22 @@ export function updateBlobSqlite(
   });
 }
 
+/** Saves a data-URL PDF to a file. */
+export async function savePdfDialog(dataUrl: string): Promise<string | null> {
+  const comma = dataUrl.indexOf(",");
+  if (comma < 0) return null;
+  const path = await save({
+    filters: [{ name: "PDF", extensions: ["pdf"] }],
+    defaultPath: "model.pdf",
+  });
+  if (!path) return null;
+  await invoke<void>("save_blob", {
+    path,
+    data: dataUrl.slice(comma + 1),
+  });
+  return path;
+}
+
 /** Saves a data-URL image (PNG/JPEG) to a file. */
 export async function saveImageDialog(dataUrl: string): Promise<string | null> {
   const comma = dataUrl.indexOf(",");
