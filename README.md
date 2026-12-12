@@ -113,6 +113,8 @@ serializá-lo de volta sem perda.
 - **PDF/impressão**: *File → Export PDF...* gera um PDF A4; *File → Print...* imprime o canvas.
 - **Plugin HTML Report**: *Plugins → HTML Report* gera um HTML com tabelas, colunas, índices e
   relações do modelo.
+- **Plugin DataImporter**: *Plugins → DataImporter* importa um CSV para os **Standard Inserts**
+  de uma tabela (cabeçalho do CSV casado com as colunas).
 - **Sincronização SQLite/MySQL** (*Database → Database Synchronisation...* / *Synchronise
   MySQL...*): cria tabelas/colunas ausentes; opções **drop extra tables** removem tabelas fora
   do modelo (com confirmação). *MySQL não validado em servidor real.*

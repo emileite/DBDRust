@@ -23,7 +23,9 @@ pub fn run() {
             commands::update_blob_sqlite,
             commands::query_odbc,
             commands::reverse_engineer_odbc,
-            commands::html_report
+            commands::html_report,
+            commands::read_text_file,
+            commands::csv_to_inserts
         ])
         .run(tauri::generate_context!())
         .expect("error while running DBDRust");

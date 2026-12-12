@@ -49,6 +49,7 @@ import InfoPalette from "./components/InfoPalette";
 import QueryPanel from "./components/QueryPanel";
 import MysqlConnectionDialog from "./components/MysqlConnectionDialog";
 import OdbcConnectionDialog from "./components/OdbcConnectionDialog";
+import DataImporterDialog from "./components/DataImporterDialog";
 import ConnectionsDialog from "./components/ConnectionsDialog";
 import StatusBar from "./components/StatusBar";
 import DiagramCanvas from "./components/DiagramCanvas";
@@ -156,6 +157,7 @@ export default function App() {
   >(null);
   const [connections, setConnections] = useState<SavedConnection[]>([]);
   const [connectionsOpen, setConnectionsOpen] = useState(false);
+  const [dataImporterOpen, setDataImporterOpen] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
   async function handleOpen() {
@@ -1096,7 +1098,11 @@ export default function App() {
           onClick: handleHtmlReport,
           enabled: !!loaded && !busy,
         },
-        { label: "DataImporter", enabled: false },
+        {
+          label: "DataImporter",
+          onClick: () => setDataImporterOpen(true),
+          enabled: !!loaded && !busy,
+        },
         { label: "SimpleWebFront", enabled: false },
         { label: "Demo", enabled: false },
       ],
@@ -1270,6 +1276,13 @@ export default function App() {
         />
       )}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
+
+      {dataImporterOpen && loaded && (
+        <DataImporterDialog
+          model={loaded.model}
+          onClose={() => setDataImporterOpen(false)}
+        />
+      )}
 
       {connectionsOpen && (
         <ConnectionsDialog

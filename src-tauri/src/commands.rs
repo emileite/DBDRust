@@ -212,3 +212,19 @@ pub fn reverse_engineer_odbc(connection_string: String) -> Result<LoadedModel, S
 pub fn html_report(model: Model) -> Result<String, String> {
     Ok(dbd_core::generate_html_report(&model))
 }
+
+/// Reads a UTF-8 text file.
+#[tauri::command]
+pub fn read_text_file(path: String) -> Result<String, String> {
+    std::fs::read_to_string(&path).map_err(|e| format!("read {path}: {e}"))
+}
+
+/// Converts CSV text into Standard Inserts for a table.
+#[tauri::command]
+pub fn csv_to_inserts(
+    csv: String,
+    table_name: String,
+    columns: Vec<String>,
+) -> Result<String, String> {
+    dbd_core::csv_to_inserts(&csv, &table_name, &columns)
+}

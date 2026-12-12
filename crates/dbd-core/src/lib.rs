@@ -3,6 +3,7 @@
 //! Phase 1 scope: a lossless-ish DOM for the DBDesigner `<DBMODEL Version="4.0">`
 //! XML format plus a typed [`Model`] view on top of it.
 
+pub mod data_import;
 pub mod html_report;
 pub mod model;
 pub mod mysql_db;
@@ -14,6 +15,7 @@ pub mod sql;
 pub mod sync;
 pub mod xml;
 
+pub use data_import::csv_to_inserts;
 pub use html_report::generate_html_report;
 pub use model::{
     Column, Datatype, GlobalSettings, ImageObj, Index, IndexColumn, Model, ModelSummary, Note,

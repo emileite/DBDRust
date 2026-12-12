@@ -101,6 +101,37 @@ export function updateBlobSqlite(
   });
 }
 
+/** Opens a CSV file picker. */
+export async function pickCsvFile(): Promise<string | null> {
+  const selected = await open({
+    multiple: false,
+    directory: false,
+    filters: [{ name: "CSV", extensions: ["csv", "txt"] }],
+  });
+  if (selected === null || Array.isArray(selected)) {
+    return null;
+  }
+  return selected;
+}
+
+/** Reads a UTF-8 text file. */
+export function readTextFile(path: string): Promise<string> {
+  return invoke<string>("read_text_file", { path });
+}
+
+/** Converts CSV text into Standard Inserts for a table. */
+export function csvToInserts(
+  csv: string,
+  tableName: string,
+  columns: string[],
+): Promise<string> {
+  return invoke<string>("csv_to_inserts", {
+    csv,
+    tableName,
+    columns,
+  });
+}
+
 /** Generates an HTML report of the model. */
 export function generateHtmlReport(model: Model): Promise<string> {
   return invoke<string>("html_report", { model });
