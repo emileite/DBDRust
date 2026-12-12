@@ -101,6 +101,24 @@ export function updateBlobSqlite(
   });
 }
 
+/** Saves a data-URL image (PNG/JPEG) to a file. */
+export async function saveImageDialog(dataUrl: string): Promise<string | null> {
+  const comma = dataUrl.indexOf(",");
+  if (comma < 0) return null;
+  const isJpeg = dataUrl.startsWith("data:image/jpeg");
+  const extension = isJpeg ? "jpg" : "png";
+  const path = await save({
+    filters: [{ name: isJpeg ? "JPEG" : "PNG", extensions: [extension] }],
+    defaultPath: `model.${extension}`,
+  });
+  if (!path) return null;
+  await invoke<void>("save_blob", {
+    path,
+    data: dataUrl.slice(comma + 1),
+  });
+  return path;
+}
+
 /** Saves a data-URL blob (application/octet-stream, base64) to a file. */
 export async function saveBlobFile(dataUrl: string): Promise<string | null> {
   const prefix = "data:application/octet-stream;base64,";

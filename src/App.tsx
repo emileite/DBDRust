@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { toPng } from "html-to-image";
 import { useModelStore, type ColumnLevel } from "./state/useModelStore";
 import {
   confirmDropExtraTables,
@@ -11,6 +12,7 @@ import {
   reverseEngineerOdbc,
   reverseEngineerSqliteDialog,
   saveConnections,
+  saveImageDialog,
   saveModelDialog,
   syncMysql,
   syncSqliteDialog,
@@ -385,6 +387,28 @@ export default function App() {
       if (selected) setSqlitePath(selected);
     } catch (e) {
       setError(String(e));
+    }
+  }
+
+  async function handleExportImage() {
+    const element = document.querySelector<HTMLElement>(".diagram-canvas");
+    const state = useModelStore.getState();
+    if (!element || !state.loaded) return;
+    setBusy(true);
+    try {
+      state.viewport?.fitView();
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      const dataUrl = await toPng(element, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: "#ffffff",
+      });
+      const path = await saveImageDialog(dataUrl);
+      if (path) setSaveInfo(`Image saved to ${path}`);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -790,7 +814,11 @@ export default function App() {
               onClick: () => setExportMode("repair"),
             },
             { separator: true },
-            { label: "Save Model as Image...", enabled: false },
+            {
+              label: "Save Model as Image...",
+              onClick: handleExportImage,
+              enabled: !!loaded && !busy,
+            },
             { label: "Export Selected Objects as Image...", enabled: false },
           ],
         },
