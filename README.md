@@ -12,9 +12,10 @@ Este projeto é **inspirado no excelente software de desenho de banco de dados
 
 > **Status: MVP em evolução.** P1 e P2 implementados e validados (modelagem, SQL para
 > MySQL/MariaDB, SQLite, PostgreSQL, Oracle e SQL Server; conexões SQLite/MySQL/ODBC;
-> reverse engineering; query mode; sincronização; BLOB; imagens). P3 em andamento
-> (exportação PNG; faltam plugins, PDF/impressão, multi-documentos, i18n). Pendências de
-> validação: ODBC com driver real e alterações de colunas no sync. Detalhes em
+> reverse engineering; query mode; sincronização; BLOB; imagens). P3 implementado em grande
+> parte: exportação PNG/PDF/impressão, dialetos Oracle/SQL Server, plugins HTML Report/
+> DataImporter/SimpleWebFront e multi-documentos (abas). Faltam: plugin Demo, Add/Link Model,
+> Save in DB, i18n, validação ODBC com driver e alterações de colunas no sync. Detalhes em
 > `GAP-ANALYSIS.md`.
 
 ---
@@ -117,6 +118,8 @@ serializá-lo de volta sem perda.
   de uma tabela (cabeçalho do CSV casado com as colunas).
 - **Plugin SimpleWebFront**: *Plugins → SimpleWebFront* gera um `index.php` que lista e exibe
   as tabelas do modelo (MySQLi).
+- **Multi-documentos**: abrir vários modelos cria **abas**; alternar/fechar por aba. Undo/redo é
+  por aba ativa (o histórico reinicia ao trocar de documento).
 - **Sincronização SQLite/MySQL** (*Database → Database Synchronisation...* / *Synchronise
   MySQL...*): cria tabelas/colunas ausentes; opções **drop extra tables** removem tabelas fora
   do modelo (com confirmação). *MySQL não validado em servidor real.*

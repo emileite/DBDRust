@@ -1556,3 +1556,62 @@ code {
     height: 100vh !important;
   }
 }
+
+/* ---- Multi-document tabs ---- */
+.doc-tabs {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 8px 0;
+  background: #111827;
+  overflow-x: auto;
+}
+
+.doc-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 5px 8px;
+  border: 1px solid #374151;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: #1f2937;
+  color: #cbd5e1;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.doc-tab.active {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.doc-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doc-tab-dirty {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d97706;
+  flex: none;
+}
+
+.doc-tab-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.doc-tab-close:hover {
+  opacity: 1;
+}

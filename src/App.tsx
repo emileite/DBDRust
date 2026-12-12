@@ -114,6 +114,8 @@ function AboutDialog({ onClose }: { onClose: () => void }) {
 
 export default function App() {
   const {
+    documents,
+    activeIndex,
     loaded,
     dirty,
     error,
@@ -132,6 +134,9 @@ export default function App() {
     setActiveRelationKind,
     workMode,
     setWorkMode,
+    switchDocument,
+    closeDocument,
+    closeAll,
     setLoaded,
     markSaved,
     undo,
@@ -881,7 +886,11 @@ export default function App() {
         { label: "Save As...", enabled: false },
         { label: "Save in Database...", enabled: false },
         { label: "Close", onClick: clear, enabled: !!loaded },
-        { label: "Close All", enabled: false },
+        {
+          label: "Close All",
+          onClick: closeAll,
+          enabled: documents.length > 0,
+        },
         { separator: true },
         {
           label: "Export",
@@ -1193,6 +1202,35 @@ export default function App() {
   return (
     <div className="app">
       <MenuBar menus={menus} />
+
+      {documents.length > 0 && (
+        <div className="doc-tabs">
+          {documents.map((document, index) => (
+            <div
+              key={index}
+              className={`doc-tab${index === activeIndex ? " active" : ""}`}
+              onClick={() => switchDocument(index)}
+            >
+              <span className="doc-tab-name">
+                {document.loaded.summary.model_name || "(untitled)"}
+              </span>
+              {document.dirty && (
+                <span className="doc-tab-dirty" title="unsaved changes" />
+              )}
+              <button
+                className="doc-tab-close"
+                title="Close"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  closeDocument(index);
+                }}
+              >
+                x
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {busy && <div className="info">Opening...</div>}
       {error && (
