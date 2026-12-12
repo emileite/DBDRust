@@ -6,6 +6,7 @@ import {
   confirmDropExtraTables,
   copyText,
   generateHtmlReport,
+  generateSimpleWebFront,
   loadConnections,
   openModelDialog,
   readClipboardText,
@@ -18,6 +19,7 @@ import {
   saveImageDialog,
   saveModelDialog,
   savePdfDialog,
+  savePhpDialog,
   syncMysql,
   syncSqliteDialog,
 } from "./lib/tauri";
@@ -444,6 +446,21 @@ export default function App() {
 
       const path = await savePdfDialog(pdf.output("datauristring"));
       if (path) setSaveInfo(`PDF saved to ${path}`);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSimpleWebFront() {
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    setBusy(true);
+    try {
+      const php = await generateSimpleWebFront(state.loaded.model);
+      const path = await savePhpDialog(php);
+      if (path) setSaveInfo(`SimpleWebFront saved to ${path}`);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -1103,7 +1120,11 @@ export default function App() {
           onClick: () => setDataImporterOpen(true),
           enabled: !!loaded && !busy,
         },
-        { label: "SimpleWebFront", enabled: false },
+        {
+          label: "SimpleWebFront",
+          onClick: handleSimpleWebFront,
+          enabled: !!loaded && !busy,
+        },
         { label: "Demo", enabled: false },
       ],
     },

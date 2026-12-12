@@ -228,3 +228,9 @@ pub fn csv_to_inserts(
 ) -> Result<String, String> {
     dbd_core::csv_to_inserts(&csv, &table_name, &columns)
 }
+
+/// Generates a PHP SimpleWebFront from the model (Plugins -> SimpleWebFront).
+#[tauri::command]
+pub fn simple_web_front(model: Model) -> Result<String, String> {
+    Ok(dbd_core::generate_simple_web_front(&model))
+}

@@ -115,6 +115,8 @@ serializá-lo de volta sem perda.
   relações do modelo.
 - **Plugin DataImporter**: *Plugins → DataImporter* importa um CSV para os **Standard Inserts**
   de uma tabela (cabeçalho do CSV casado com as colunas).
+- **Plugin SimpleWebFront**: *Plugins → SimpleWebFront* gera um `index.php` que lista e exibe
+  as tabelas do modelo (MySQLi).
 - **Sincronização SQLite/MySQL** (*Database → Database Synchronisation...* / *Synchronise
   MySQL...*): cria tabelas/colunas ausentes; opções **drop extra tables** removem tabelas fora
   do modelo (com confirmação). *MySQL não validado em servidor real.*

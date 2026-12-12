@@ -132,6 +132,22 @@ export function csvToInserts(
   });
 }
 
+/** Generates a PHP SimpleWebFront from the model. */
+export function generateSimpleWebFront(model: Model): Promise<string> {
+  return invoke<string>("simple_web_front", { model });
+}
+
+/** Saves a PHP file. */
+export async function savePhpDialog(php: string): Promise<string | null> {
+  const path = await save({
+    filters: [{ name: "PHP", extensions: ["php"] }],
+    defaultPath: "index.php",
+  });
+  if (!path) return null;
+  await invoke<void>("save_text", { path, contents: php });
+  return path;
+}
+
 /** Generates an HTML report of the model. */
 export function generateHtmlReport(model: Model): Promise<string> {
   return invoke<string>("html_report", { model });

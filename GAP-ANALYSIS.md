@@ -109,12 +109,13 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Export PDF / Print | OK | PNG em PDF A4; Print via window.print |
 | Plugin HTML Report | OK | gera relatório HTML (tabelas/colunas/índices/relações) |
 | Plugin DataImporter | OK | CSV → Standard Inserts |
-| Plugins SimpleWebFront/Demo | Ausente | — |
+| Plugin SimpleWebFront | OK | gera front-end PHP simples |
+| Plugin Demo | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server | OK (básico) | CREATE TABLE, PK, FK, índices separados, identity; sem triggers/sequences |
 | FireBird | Fora do escopo | removido do MVP |
 
-Testes atuais: 35 (roundtrip, sql, serialize, reverse, query, sync, html_report, data_import, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 36 (roundtrip, sql, serialize, reverse, query, sync, html_report, data_import, simple_web_front, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -142,7 +143,7 @@ Testes atuais: 35 (roundtrip, sql, serialize, reverse, query, sync, html_report,
    viewer/save/edit) feitos e validados.
 
 ### P3 — extras
-9. Plugins HTML Report e DataImporter feitos; faltam SimpleWebFront e Demo.
+9. Plugins HTML Report, DataImporter e SimpleWebFront feitos; falta Demo.
 10. Exportar modelo como imagem (PNG) e PDF/impressão feitos.
 11. Multi-documentos, Add/Link Model, Save in DB.
 12. Dialetos Oracle/SQL Server (básico) feitos; falta internacionalização.

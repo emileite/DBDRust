@@ -11,6 +11,7 @@ pub mod odbc_db;
 pub mod query;
 pub mod reverse;
 pub mod serialize;
+pub mod simple_web_front;
 pub mod sql;
 pub mod sync;
 pub mod xml;
@@ -28,6 +29,7 @@ pub use query::{
 };
 pub use reverse::reverse_engineer_sqlite;
 pub use serialize::{apply_model, model_to_document};
+pub use simple_web_front::generate_simple_web_front;
 pub use sql::{
     generate_add_column, generate_create_table, generate_sql, Dialect, ExportOptions, ScriptMode,
 };
