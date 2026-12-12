@@ -99,17 +99,17 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Paleta Navigator / Info | OK | painel de info (contagens/seleção) + minimap/zoom no canvas |
 | Engenharia reversa SQLite | OK | via PRAGMA (tabelas, colunas, PK, FK, índices) |
 | Sincronização SQLite | Parcial | cria tabelas/colunas e opção de dropar tabelas extras; sem alterar colunas/tipos |
-| Engenharia reversa MySQL | OK (não validado) | via information_schema; sem teste automático/servidor |
-| Query mode MySQL | OK (não validado) | conexão por URL, execução e grid |
-| Sync MySQL | OK (não validado) | aditivo + drop opcional via information_schema |
+| Engenharia reversa MySQL | OK (validado) | via information_schema; teste de integração MySQL 8 no CI |
+| Query mode MySQL | OK (validado) | conexão por URL, execução e grid (teste de integração) |
+| Sync MySQL | OK (validado) | aditivo + drop opcional via information_schema |
 | Gerenciador de conexões | OK | salvas em connections.json (SQLite/MySQL); usar/excluir |
 | ODBC | Ausente | — |
-| Query mode (SQLite) | Parcial | editor, execução, grid, DML, comandos/histórico, builder e BLOB viewer/save; faltam edição de BLOB e MySQL |
+| Query mode (SQLite/MySQL) | OK | editor, execução, grid, DML, comandos/histórico, builder, BLOB viewer/save/edit (SQLite via rowid); validado em SQLite e MySQL 8 |
 | Plugins, PDF/impressão, exportar imagem | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server / FireBird | Ausente | FireBird fora do escopo; Oracle/SQL Server no backlog |
 
-Testes atuais: 30 (roundtrip, sql, serialize, reverse, query, sync) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 31 (roundtrip, sql, serialize, reverse, query, sync, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -129,12 +129,12 @@ Testes atuais: 30 (roundtrip, sql, serialize, reverse, query, sync) cobrindo `or
 **P1 concluído.**
 
 ### P2 — banco de dados
-6. **Engenharia reversa SQLite e MySQL** (MySQL não validada) e **gerenciador de conexões**
-   feitos; falta engenharia reversa ODBC.
-7. **Sincronização SQLite e MySQL** (aditiva + drop opcional; MySQL não validada) feitas;
-   faltam alterações de colunas.
-8. **Query mode SQLite** (editor + grid + DML + comandos/histórico + builder + BLOB viewer/save)
-   e **Query mode MySQL** (não validado) feitos; falta edição de BLOB.
+6. **Engenharia reversa SQLite e MySQL** (validada) e **gerenciador de conexões** feitos; falta
+   engenharia reversa ODBC.
+7. **Sincronização SQLite e MySQL** (aditiva + drop opcional, validada) feitas; faltam
+   alterações de colunas/tipos.
+8. **Query mode SQLite/MySQL** (editor + grid + DML + comandos/histórico + builder + BLOB
+   viewer/save/edit) feitos e validados.
 
 ### P3 — extras
 9. Plugins (HTML Report, DataImporter, SimpleWebFront).

@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { Database, Play, Save, Trash2 } from "lucide-react";
-import { mysqlQuery, querySqlite, saveBlobFile } from "../lib/tauri";
+import {
+  mysqlQuery,
+  pickBinaryFile,
+  querySqlite,
+  readFileBase64,
+  saveBlobFile,
+  updateBlobSqlite,
+} from "../lib/tauri";
 import {
   addQueryCommand,
   deleteQueryCommand,
@@ -8,6 +15,13 @@ import {
 } from "../lib/modelOps";
 import { useModelStore } from "../state/useModelStore";
 import type { QueryResult } from "../types/query";
+
+interface BlobContext {
+  dataUrl: string;
+  table?: string;
+  rowId?: number;
+  column?: string;
+}
 
 interface Props {
   path: string | null;
@@ -34,7 +48,8 @@ export default function QueryPanel({
   const [result, setResult] = useState<QueryResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
-  const [blobView, setBlobView] = useState<string | null>(null);
+  const [lastSql, setLastSql] = useState("");
+  const [blobView, setBlobView] = useState<BlobContext | null>(null);
 
   const commands = loaded?.model.query_commands ?? [];
   const [builderTables, setBuilderTables] = useState<number[]>([]);
@@ -115,6 +130,7 @@ export default function QueryPanel({
           ? await mysqlQuery(mysqlUrl!, sql)
           : await querySqlite(path!, sql);
       setResult(result);
+      setLastSql(sql);
       const state = useModelStore.getState();
       if (state.loaded && sql.trim()) {
         const model = state.loaded.model;
@@ -147,6 +163,38 @@ export default function QueryPanel({
     const state = useModelStore.getState();
     if (state.loaded) {
       state.updateModel(deleteQueryCommand(state.loaded.model, index));
+    }
+  }
+
+  const rowIdIndex = result
+    ? result.columns.findIndex((column) => column.toLowerCase() === "rowid")
+    : -1;
+  const currentTable = source === "sqlite" ? tableFromSql(lastSql) : undefined;
+
+  async function replaceBlob() {
+    if (
+      !path ||
+      !blobView?.table ||
+      blobView.rowId === undefined ||
+      !blobView.column
+    ) {
+      return;
+    }
+    try {
+      const selected = await pickBinaryFile();
+      if (!selected) return;
+      const data = await readFileBase64(selected);
+      await updateBlobSqlite(
+        path,
+        blobView.table,
+        blobView.rowId,
+        blobView.column,
+        data,
+      );
+      setBlobView(null);
+      await run();
+    } catch (e) {
+      setError(String(e));
     }
   }
 
@@ -324,7 +372,17 @@ export default function QueryPanel({
                           ) ? (
                           <button
                             className="blob-cell"
-                            onClick={() => setBlobView(cell)}
+                            onClick={() =>
+                              setBlobView({
+                                dataUrl: cell,
+                                table: currentTable,
+                                rowId:
+                                  rowIdIndex >= 0
+                                    ? Number(row[rowIdIndex])
+                                    : undefined,
+                                column: result.columns[cellIndex],
+                              })
+                            }
                           >
                             BLOB
                           </button>
@@ -357,11 +415,20 @@ export default function QueryPanel({
             </div>
             <div className="blob-body">
               <p className="muted">
-                Binary data ({blobSize(blobView)} bytes)
+                Binary data ({blobSize(blobView.dataUrl)} bytes)
               </p>
-              <button onClick={() => void saveBlobFile(blobView)}>
-                Save BLOB...
-              </button>
+              <div className="blob-actions">
+                <button onClick={() => void saveBlobFile(blobView.dataUrl)}>
+                  Save BLOB...
+                </button>
+                {blobView.table &&
+                  blobView.rowId !== undefined &&
+                  blobView.column && (
+                    <button onClick={() => void replaceBlob()}>
+                      Replace from file...
+                    </button>
+                  )}
+              </div>
             </div>
           </div>
         </div>
@@ -375,6 +442,11 @@ function maskMysqlUrl(url: string): string {
     const user = credentials.split(":")[0];
     return `${protocol}${user}@`;
   });
+}
+
+function tableFromSql(sql: string): string | undefined {
+  const match = sql.match(/\bfrom\s+[`"\[]?([A-Za-z_][\w$]*)/i);
+  return match?.[1];
 }
 
 function blobSize(dataUrl: string): number {

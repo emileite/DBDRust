@@ -168,3 +168,21 @@ pub fn save_connections(
     let data = serde_json::to_string_pretty(&connections).map_err(|e| e.to_string())?;
     std::fs::write(&path, data).map_err(|e| format!("write {}: {e}", path.display()))
 }
+
+/// Reads a file and returns base64 bytes (used to replace BLOBs).
+#[tauri::command]
+pub fn read_file_base64(path: String) -> Result<String, String> {
+    dbd_core::read_file_base64(&path)
+}
+
+/// Replaces a SQLite BLOB cell by rowid.
+#[tauri::command]
+pub fn update_blob_sqlite(
+    path: String,
+    table: String,
+    row_id: i64,
+    column: String,
+    data: String,
+) -> Result<(), String> {
+    dbd_core::update_blob_sqlite(&path, &table, row_id, &column, &data)
+}

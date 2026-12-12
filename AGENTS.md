@@ -149,8 +149,7 @@ A cada conjunto de alterações:
   e notas/imagens/regiões no canvas (render/mover/editar/adicionar/substituir/excluir/persistir),
   notação (EER/EER [1,n]/Traditional/Crow's Foot), paleta/editor de datatypes, Navigator/Info e
   ferramentas de relação (1:1/1:n/n:m). **P1 concluído.**
-  P2: engenharia reversa SQLite/MySQL (MySQL não validada), Query mode SQLite/MySQL (MySQL não
-  validado), sync SQLite/MySQL aditiva/drop (MySQL não validada), BLOB viewer/save e
-  gerenciador de conexões feitos; faltam ODBC, edição de BLOB e validação real do MySQL.
-  P3 (plugins,
-  PDF/impressão, multi-documentos, Oracle/SQL Server) ainda não iniciados.
+  P2: engenharia reversa/query/sync SQLite e MySQL (validados em MySQL 8 no CI), BLOB
+  viewer/save/edit, query builder e gerenciador de conexões feitos; faltam ODBC e alterações
+  de colunas no sync. P3 (plugins, PDF/impressão, multi-documentos, Oracle/SQL Server) ainda
+  não iniciado.

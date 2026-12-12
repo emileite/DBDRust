@@ -98,12 +98,12 @@ serializá-lo de volta sem perda.
 - **Gerenciador de conexões** (*Database → Manage Connections...*): salva conexões SQLite/MySQL
   em `connections.json` e permite reutilizá-las em reverse engineering, query e sync.
 - **MySQL** (*Database → Connect to MySQL...* / *Reverse Engineering (MySQL)...*): conexão por
-  URL e engenharia reversa via `information_schema`; Query mode com fonte MySQL. *Não validado
-  em servidor real no ambiente de desenvolvimento.*
+  URL, engenharia reversa via `information_schema`, Query mode e sincronização. **Validado com
+  MySQL 8** no teste de integração (`DBDRUST_MYSQL_URL` no CI).
 - **Query mode**: *Display → Query Mode* (`Ctrl+Tab`); fonte **SQLite** (arquivo) ou **MySQL**
   (conexão). Escolha a fonte, edite/execute SQL (`F9`), grid de resultados, DML,
   comandos/histórico (persistidos no XML), **query builder** (arraste tabelas para gerar
-  `SELECT`/`JOIN`) e viewer/save de **BLOBs**.
+  `SELECT`/`JOIN`) e **BLOB viewer/save/edit** (edição no SQLite via `rowid`).
 - **Sincronização SQLite/MySQL** (*Database → Database Synchronisation...* / *Synchronise
   MySQL...*): cria tabelas/colunas ausentes; opções **drop extra tables** removem tabelas fora
   do modelo (com confirmação). *MySQL não validado em servidor real.*

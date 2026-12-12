@@ -17,7 +17,9 @@ pub use model::{
     QueryCommand, Region, Relation, Table,
 };
 pub use mysql_db::{query_mysql, reverse_engineer_mysql, sync_mysql};
-pub use query::{query_sqlite, save_blob_base64, QueryResult};
+pub use query::{
+    query_sqlite, read_file_base64, save_blob_base64, update_blob_sqlite, QueryResult,
+};
 pub use reverse::reverse_engineer_sqlite;
 pub use serialize::{apply_model, model_to_document};
 pub use sql::{

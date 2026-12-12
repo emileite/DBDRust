@@ -74,3 +74,39 @@ pub fn save_blob_base64(path: &str, encoded: &str) -> Result<(), String> {
         .map_err(|e| format!("decode blob: {e}"))?;
     std::fs::write(path, bytes).map_err(|e| format!("write {path}: {e}"))
 }
+
+fn quote_ident(name: &str) -> String {
+    format!("\"{}\"", name.replace('"', "\"\""))
+}
+
+/// Reads a file and returns its bytes as base64.
+pub fn read_file_base64(path: &str) -> Result<String, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("read {path}: {e}"))?;
+    Ok(STANDARD.encode(bytes))
+}
+
+/// Replaces a BLOB cell by SQLite `rowid` (requires the table to have rowid).
+pub fn update_blob_sqlite(
+    path: &str,
+    table: &str,
+    row_id: i64,
+    column: &str,
+    data_base64: &str,
+) -> Result<(), String> {
+    let bytes = STANDARD
+        .decode(data_base64)
+        .map_err(|e| format!("decode blob: {e}"))?;
+    let conn = Connection::open(path).map_err(|e| format!("open {path}: {e}"))?;
+    let sql = format!(
+        "UPDATE {} SET {} = ?1 WHERE rowid = ?2",
+        quote_ident(table),
+        quote_ident(column)
+    );
+    let affected = conn
+        .execute(&sql, rusqlite::params![bytes, row_id])
+        .map_err(|e| e.to_string())?;
+    if affected == 0 {
+        return Err("row not found".to_string());
+    }
+    Ok(())
+}

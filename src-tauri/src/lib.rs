@@ -18,7 +18,9 @@ pub fn run() {
             commands::mysql_reverse_engineer,
             commands::sync_mysql,
             commands::load_connections,
-            commands::save_connections
+            commands::save_connections,
+            commands::read_file_base64,
+            commands::update_blob_sqlite
         ])
         .run(tauri::generate_context!())
         .expect("error while running DBDRust");

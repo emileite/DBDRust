@@ -70,6 +70,37 @@ export async function syncSqliteDialog(
   return { path, report };
 }
 
+/** Opens a file picker for any binary file. */
+export async function pickBinaryFile(): Promise<string | null> {
+  const selected = await open({ multiple: false, directory: false });
+  if (selected === null || Array.isArray(selected)) {
+    return null;
+  }
+  return selected;
+}
+
+/** Reads a file and returns base64 bytes. */
+export function readFileBase64(path: string): Promise<string> {
+  return invoke<string>("read_file_base64", { path });
+}
+
+/** Replaces a SQLite BLOB cell by rowid. */
+export function updateBlobSqlite(
+  path: string,
+  table: string,
+  rowId: number,
+  column: string,
+  data: string,
+): Promise<void> {
+  return invoke<void>("update_blob_sqlite", {
+    path,
+    table,
+    rowId,
+    column,
+    data,
+  });
+}
+
 /** Saves a data-URL blob (application/octet-stream, base64) to a file. */
 export async function saveBlobFile(dataUrl: string): Promise<string | null> {
   const prefix = "data:application/octet-stream;base64,";

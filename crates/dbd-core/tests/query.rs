@@ -1,4 +1,4 @@
-use dbd_core::{query_sqlite, save_blob_base64};
+use dbd_core::{query_sqlite, save_blob_base64, update_blob_sqlite};
 use rusqlite::Connection;
 
 fn temp_db() -> String {
@@ -38,6 +38,13 @@ fn executes_queries_against_sqlite() {
     save_blob_base64(&blob_path, &data_url[prefix.len()..]).unwrap();
     assert_eq!(std::fs::read(&blob_path).unwrap(), vec![0x01, 0xFF]);
     let _ = std::fs::remove_file(&blob_path);
+
+    update_blob_sqlite(&path, "t", 3, "name", "AgM=").unwrap();
+    let updated = query_sqlite(&path, "SELECT name FROM t WHERE id = 3").unwrap();
+    assert_eq!(
+        updated.rows[0][0].as_deref(),
+        Some("data:application/octet-stream;base64,AgM=")
+    );
 
     let _ = std::fs::remove_file(&path);
 }

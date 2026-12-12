@@ -1527,3 +1527,9 @@ code {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.blob-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
