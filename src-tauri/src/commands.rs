@@ -206,3 +206,9 @@ pub fn reverse_engineer_odbc(connection_string: String) -> Result<LoadedModel, S
         xml: doc.to_xml_string(),
     })
 }
+
+/// Generates an HTML report of the model (Plugins -> HTML Report).
+#[tauri::command]
+pub fn html_report(model: Model) -> Result<String, String> {
+    Ok(dbd_core::generate_html_report(&model))
+}

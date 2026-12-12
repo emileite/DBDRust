@@ -111,6 +111,8 @@ serializá-lo de volta sem perda.
   `SELECT`/`JOIN`) e **BLOB viewer/save/edit** (edição no SQLite via `rowid`).
 - **Exportar imagem**: *File → Save Model as Image...* exporta o canvas atual em PNG.
 - **PDF/impressão**: *File → Export PDF...* gera um PDF A4; *File → Print...* imprime o canvas.
+- **Plugin HTML Report**: *Plugins → HTML Report* gera um HTML com tabelas, colunas, índices e
+  relações do modelo.
 - **Sincronização SQLite/MySQL** (*Database → Database Synchronisation...* / *Synchronise
   MySQL...*): cria tabelas/colunas ausentes; opções **drop extra tables** removem tabelas fora
   do modelo (com confirmação). *MySQL não validado em servidor real.*

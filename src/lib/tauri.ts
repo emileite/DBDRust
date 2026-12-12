@@ -101,6 +101,22 @@ export function updateBlobSqlite(
   });
 }
 
+/** Generates an HTML report of the model. */
+export function generateHtmlReport(model: Model): Promise<string> {
+  return invoke<string>("html_report", { model });
+}
+
+/** Saves the HTML report to a file. */
+export async function saveHtmlDialog(html: string): Promise<string | null> {
+  const path = await save({
+    filters: [{ name: "HTML", extensions: ["html"] }],
+    defaultPath: "model-report.html",
+  });
+  if (!path) return null;
+  await invoke<void>("save_text", { path, contents: html });
+  return path;
+}
+
 /** Saves a data-URL PDF to a file. */
 export async function savePdfDialog(dataUrl: string): Promise<string | null> {
   const comma = dataUrl.indexOf(",");

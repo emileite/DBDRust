@@ -107,12 +107,13 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Query mode (SQLite/MySQL) | OK | editor, execução, grid, DML, comandos/histórico, builder, BLOB viewer/save/edit (SQLite via rowid); validado em SQLite e MySQL 8 |
 | Exportar imagem (PNG) | OK | File → Save Model as Image... (view atual) |
 | Export PDF / Print | OK | PNG em PDF A4; Print via window.print |
-| Plugins | Ausente | — |
+| Plugin HTML Report | OK | gera relatório HTML (tabelas/colunas/índices/relações) |
+| Plugins DataImporter/SimpleWebFront/Demo | Ausente | — |
 | Multi-documentos, Add/Link Model, Save in DB | Ausente | — |
 | Dialetos Oracle / SQL Server | OK (básico) | CREATE TABLE, PK, FK, índices separados, identity; sem triggers/sequences |
 | FireBird | Fora do escopo | removido do MVP |
 
-Testes atuais: 32 (roundtrip, sql, serialize, reverse, query, sync, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 33 (roundtrip, sql, serialize, reverse, query, sync, html_report, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -140,7 +141,7 @@ Testes atuais: 32 (roundtrip, sql, serialize, reverse, query, sync, mysql em CI)
    viewer/save/edit) feitos e validados.
 
 ### P3 — extras
-9. Plugins (HTML Report, DataImporter, SimpleWebFront).
+9. Plugin HTML Report feito; faltam DataImporter, SimpleWebFront e Demo.
 10. Exportar modelo como imagem (PNG) e PDF/impressão feitos.
 11. Multi-documentos, Add/Link Model, Save in DB.
 12. Dialetos Oracle/SQL Server (básico) feitos; falta internacionalização.

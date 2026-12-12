@@ -5,6 +5,7 @@ import { useModelStore, type ColumnLevel } from "./state/useModelStore";
 import {
   confirmDropExtraTables,
   copyText,
+  generateHtmlReport,
   loadConnections,
   openModelDialog,
   readClipboardText,
@@ -13,6 +14,7 @@ import {
   reverseEngineerOdbc,
   reverseEngineerSqliteDialog,
   saveConnections,
+  saveHtmlDialog,
   saveImageDialog,
   saveModelDialog,
   savePdfDialog,
@@ -440,6 +442,21 @@ export default function App() {
 
       const path = await savePdfDialog(pdf.output("datauristring"));
       if (path) setSaveInfo(`PDF saved to ${path}`);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleHtmlReport() {
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    setBusy(true);
+    try {
+      const html = await generateHtmlReport(state.loaded.model);
+      const path = await saveHtmlDialog(html);
+      if (path) setSaveInfo(`HTML report saved to ${path}`);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -1074,7 +1091,11 @@ export default function App() {
     {
       label: "Plugins",
       items: [
-        { label: "HTML Report", enabled: false },
+        {
+          label: "HTML Report",
+          onClick: handleHtmlReport,
+          enabled: !!loaded && !busy,
+        },
         { label: "DataImporter", enabled: false },
         { label: "SimpleWebFront", enabled: false },
         { label: "Demo", enabled: false },
