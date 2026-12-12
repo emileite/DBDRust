@@ -634,7 +634,7 @@ dependencies = [
 
 [[package]]
 name = "dbd-core"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "base64 0.22.1",
  "mysql",
@@ -646,10 +646,11 @@ dependencies = [
 
 [[package]]
 name = "dbdrust"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "dbd-core",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard-manager",

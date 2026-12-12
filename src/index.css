@@ -1457,3 +1457,73 @@ code {
   color: #fff;
   cursor: pointer;
 }
+
+/* ---- Connections manager ---- */
+.connections-modal {
+  width: 540px;
+}
+
+.connections-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.connections-add {
+  display: flex;
+  gap: 8px;
+}
+
+.connections-add button,
+.connection-row button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.connection-row button.danger {
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.connections-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.connection-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.connection-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #0f172a;
+  overflow: hidden;
+}
+
+.connection-info .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

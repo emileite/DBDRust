@@ -3,11 +3,13 @@ import { useModelStore, type ColumnLevel } from "./state/useModelStore";
 import {
   confirmDropExtraTables,
   copyText,
+  loadConnections,
   openModelDialog,
   readClipboardText,
   pickSqliteFile,
   mysqlReverseEngineer,
   reverseEngineerSqliteDialog,
+  saveConnections,
   saveModelDialog,
   syncMysql,
   syncSqliteDialog,
@@ -30,6 +32,7 @@ import {
 } from "./lib/modelOps";
 import type { ScriptMode } from "./types/export";
 import type { Model, ModelImage, Note, Region, Table } from "./types/model";
+import type { SavedConnection } from "./types/connection";
 import { pickImage } from "./lib/images";
 import MenuBar, { type Menu } from "./components/MenuBar";
 import ToolsPalette from "./components/ToolsPalette";
@@ -38,6 +41,7 @@ import DatatypesPalette from "./components/DatatypesPalette";
 import InfoPalette from "./components/InfoPalette";
 import QueryPanel from "./components/QueryPanel";
 import MysqlConnectionDialog from "./components/MysqlConnectionDialog";
+import ConnectionsDialog from "./components/ConnectionsDialog";
 import StatusBar from "./components/StatusBar";
 import DiagramCanvas from "./components/DiagramCanvas";
 import TableEditor from "./components/TableEditor";
@@ -135,9 +139,11 @@ export default function App() {
   const [showInfoPalette, setShowInfoPalette] = useState(false);
   const [sqlitePath, setSqlitePath] = useState<string | null>(null);
   const [mysqlUrl, setMysqlUrl] = useState<string | null>(null);
-  const [mysqlDialog, setMysqlDialog] = useState<"connect" | "reverse" | null>(
-    null,
-  );
+  const [mysqlDialog, setMysqlDialog] = useState<
+    "connect" | "reverse" | "save" | null
+  >(null);
+  const [connections, setConnections] = useState<SavedConnection[]>([]);
+  const [connectionsOpen, setConnectionsOpen] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
   async function handleOpen() {
@@ -201,6 +207,74 @@ export default function App() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function newConnectionId(): string {
+    if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+      return crypto.randomUUID();
+    }
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+
+  function addConnection(connection: SavedConnection) {
+    setConnections((previous) => {
+      const next = [...previous, connection];
+      void saveConnections(next).catch((e) => setError(String(e)));
+      return next;
+    });
+  }
+
+  function handleOpenConnections() {
+    setConnectionsOpen(true);
+    void loadConnections()
+      .then(setConnections)
+      .catch((e) => setError(String(e)));
+  }
+
+  function handleDeleteConnection(id: string) {
+    setConnections((previous) => {
+      const next = previous.filter((connection) => connection.id !== id);
+      void saveConnections(next).catch((e) => setError(String(e)));
+      return next;
+    });
+  }
+
+  async function handleAddSqliteConnection() {
+    try {
+      const selected = await pickSqliteFile();
+      if (!selected) return;
+      const fileName = selected.split(/[\\/]/).pop() ?? "SQLite";
+      addConnection({
+        id: newConnectionId(),
+        name: fileName.replace(/\.[^.]+$/, ""),
+        kind: "sqlite",
+        target: selected,
+      });
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+
+  function handleMysqlSaveConnection(url: string) {
+    const database = decodeURIComponent(url.split("/").pop() ?? "mysql");
+    addConnection({
+      id: newConnectionId(),
+      name: database || "mysql",
+      kind: "mysql",
+      target: url,
+    });
+    setMysqlUrl(url);
+    setMysqlDialog(null);
+  }
+
+  function handleUseConnection(connection: SavedConnection) {
+    if (connection.kind === "sqlite") {
+      setSqlitePath(connection.target);
+    } else {
+      setMysqlUrl(connection.target);
+    }
+    setConnectionsOpen(false);
+    setSaveInfo(`Selected connection "${connection.name}".`);
   }
 
   function handleMysqlConnect(url: string) {
@@ -832,6 +906,11 @@ export default function App() {
           enabled: !busy,
         },
         {
+          label: "Manage Connections...",
+          onClick: handleOpenConnections,
+          enabled: !busy,
+        },
+        {
           label: "Reverse Engineering (MySQL)...",
           onClick: () => setMysqlDialog("reverse"),
           enabled: !busy,
@@ -1025,15 +1104,32 @@ export default function App() {
       )}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
 
+      {connectionsOpen && (
+        <ConnectionsDialog
+          connections={connections}
+          onUse={handleUseConnection}
+          onAddSqlite={() => void handleAddSqliteConnection()}
+          onAddMysql={() => setMysqlDialog("save")}
+          onDelete={handleDeleteConnection}
+          onClose={() => setConnectionsOpen(false)}
+        />
+      )}
+
       {mysqlDialog && (
         <MysqlConnectionDialog
           title={
             mysqlDialog === "reverse"
               ? "Reverse Engineering (MySQL)"
-              : "MySQL connection"
+              : mysqlDialog === "save"
+                ? "Add MySQL connection"
+                : "MySQL connection"
           }
           onConnect={
-            mysqlDialog === "reverse" ? handleMysqlReverse : handleMysqlConnect
+            mysqlDialog === "reverse"
+              ? handleMysqlReverse
+              : mysqlDialog === "save"
+                ? handleMysqlSaveConnection
+                : handleMysqlConnect
           }
           onClose={() => setMysqlDialog(null)}
         />

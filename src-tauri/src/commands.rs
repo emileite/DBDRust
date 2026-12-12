@@ -1,5 +1,6 @@
 use dbd_core::{apply_model, Document, ExportOptions, Model, ModelSummary};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use tauri::Manager;
 
 /// Payload returned to the frontend after loading a model: counts, the typed
 /// model and the re-serialized XML (so the UI can save a round-tripped file).
@@ -129,4 +130,41 @@ pub fn sync_mysql(
     drop_extra: bool,
 ) -> Result<dbd_core::SyncReport, String> {
     dbd_core::sync_mysql(&url, &model, drop_extra)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SavedConnection {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub target: String,
+}
+
+fn connections_file(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    Ok(dir.join("connections.json"))
+}
+
+#[tauri::command]
+pub fn load_connections(app: tauri::AppHandle) -> Result<Vec<SavedConnection>, String> {
+    let path = connections_file(&app)?;
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let data = std::fs::read_to_string(&path)
+        .map_err(|e| format!("read {}: {e}", path.display()))?;
+    serde_json::from_str(&data).map_err(|e| format!("parse connections: {e}"))
+}
+
+#[tauri::command]
+pub fn save_connections(
+    app: tauri::AppHandle,
+    connections: Vec<SavedConnection>,
+) -> Result<(), String> {
+    let path = connections_file(&app)?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let data = serde_json::to_string_pretty(&connections).map_err(|e| e.to_string())?;
+    std::fs::write(&path, data).map_err(|e| format!("write {}: {e}", path.display()))
 }

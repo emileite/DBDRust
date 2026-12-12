@@ -4,6 +4,7 @@ import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import type { LoadedModel, Model } from "../types/model";
 import type { ExportOptions } from "../types/export";
 import type { QueryResult, SyncReport } from "../types/query";
+import type { SavedConnection } from "../types/connection";
 
 /** Opens the native file picker and loads a DBDesigner XML model. */
 export async function openModelDialog(): Promise<LoadedModel | null> {
@@ -83,6 +84,18 @@ export async function saveBlobFile(dataUrl: string): Promise<string | null> {
     data: dataUrl.slice(prefix.length),
   });
   return path;
+}
+
+/** Loads the saved connection list. */
+export function loadConnections(): Promise<SavedConnection[]> {
+  return invoke<SavedConnection[]>("load_connections");
+}
+
+/** Persists the saved connection list. */
+export function saveConnections(
+  connections: SavedConnection[],
+): Promise<void> {
+  return invoke<void>("save_connections", { connections });
 }
 
 /** Executes a single SQL statement against a SQLite database. */

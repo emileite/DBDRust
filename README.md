@@ -95,6 +95,8 @@ serializá-lo de volta sem perda.
   adicionar/substituir imagem por arquivo, excluir e persistir no XML.
 - **Engenharia reversa SQLite**: *Database → Reverse Engineering...* lê tabelas, colunas, PK,
   FKs, índices e defaults de um arquivo `.sqlite` e monta o modelo.
+- **Gerenciador de conexões** (*Database → Manage Connections...*): salva conexões SQLite/MySQL
+  em `connections.json` e permite reutilizá-las em reverse engineering, query e sync.
 - **MySQL** (*Database → Connect to MySQL...* / *Reverse Engineering (MySQL)...*): conexão por
   URL e engenharia reversa via `information_schema`; Query mode com fonte MySQL. *Não validado
   em servidor real no ambiente de desenvolvimento.*
