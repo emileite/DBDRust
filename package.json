@@ -1,7 +1,7 @@
 {
   "name": "dbdrust",
   "private": true,
-  "version": "0.4.3",
+  "version": "0.5.0",
   "type": "module",
   "description": "Rust + Tauri port of DBDesigner Fork (MVP)",
   "license": "GPL-3.0-only",

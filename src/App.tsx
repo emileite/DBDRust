@@ -8,6 +8,7 @@ import {
   readClipboardText,
   pickSqliteFile,
   mysqlReverseEngineer,
+  reverseEngineerOdbc,
   reverseEngineerSqliteDialog,
   saveConnections,
   saveModelDialog,
@@ -41,6 +42,7 @@ import DatatypesPalette from "./components/DatatypesPalette";
 import InfoPalette from "./components/InfoPalette";
 import QueryPanel from "./components/QueryPanel";
 import MysqlConnectionDialog from "./components/MysqlConnectionDialog";
+import OdbcConnectionDialog from "./components/OdbcConnectionDialog";
 import ConnectionsDialog from "./components/ConnectionsDialog";
 import StatusBar from "./components/StatusBar";
 import DiagramCanvas from "./components/DiagramCanvas";
@@ -139,6 +141,10 @@ export default function App() {
   const [showInfoPalette, setShowInfoPalette] = useState(false);
   const [sqlitePath, setSqlitePath] = useState<string | null>(null);
   const [mysqlUrl, setMysqlUrl] = useState<string | null>(null);
+  const [odbcUrl, setOdbcUrl] = useState<string | null>(null);
+  const [odbcDialog, setOdbcDialog] = useState<
+    "connect" | "reverse" | "save" | null
+  >(null);
   const [mysqlDialog, setMysqlDialog] = useState<
     "connect" | "reverse" | "save" | null
   >(null);
@@ -270,6 +276,8 @@ export default function App() {
   function handleUseConnection(connection: SavedConnection) {
     if (connection.kind === "sqlite") {
       setSqlitePath(connection.target);
+    } else if (connection.kind === "odbc") {
+      setOdbcUrl(connection.target);
     } else {
       setMysqlUrl(connection.target);
     }
@@ -324,6 +332,38 @@ export default function App() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function handleOdbcConnect(name: string, connectionString: string) {
+    setOdbcUrl(connectionString);
+    setSaveInfo(`Connected via ODBC${name ? ` (${name})` : ""}.`);
+    setOdbcDialog(null);
+  }
+
+  async function handleOdbcReverse(_name: string, connectionString: string) {
+    setBusy(true);
+    setSaveInfo(null);
+    try {
+      const result = await reverseEngineerOdbc(connectionString);
+      setLoaded(result);
+      setOdbcUrl(connectionString);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+      setOdbcDialog(null);
+    }
+  }
+
+  function handleOdbcSave(name: string, connectionString: string) {
+    addConnection({
+      id: newConnectionId(),
+      name: name || "ODBC",
+      kind: "odbc",
+      target: connectionString,
+    });
+    setOdbcUrl(connectionString);
+    setOdbcDialog(null);
   }
 
   async function handleReverseEngineering() {
@@ -925,6 +965,16 @@ export default function App() {
           onClick: () => handleSyncMysql(true),
           enabled: !!loaded && !busy,
         },
+        {
+          label: "Connect ODBC...",
+          onClick: () => setOdbcDialog("connect"),
+          enabled: !busy,
+        },
+        {
+          label: "Reverse Engineering (ODBC)...",
+          onClick: () => setOdbcDialog("reverse"),
+          enabled: !busy,
+        },
       ],
     },
     {
@@ -1088,6 +1138,8 @@ export default function App() {
               onPick={handlePickSqlite}
               mysqlUrl={mysqlUrl}
               onPickMysql={() => setMysqlDialog("connect")}
+              odbcUrl={odbcUrl}
+              onPickOdbc={() => setOdbcDialog("connect")}
             />
           )}
 
@@ -1110,6 +1162,7 @@ export default function App() {
           onUse={handleUseConnection}
           onAddSqlite={() => void handleAddSqliteConnection()}
           onAddMysql={() => setMysqlDialog("save")}
+          onAddOdbc={() => setOdbcDialog("save")}
           onDelete={handleDeleteConnection}
           onClose={() => setConnectionsOpen(false)}
         />
@@ -1132,6 +1185,26 @@ export default function App() {
                 : handleMysqlConnect
           }
           onClose={() => setMysqlDialog(null)}
+        />
+      )}
+
+      {odbcDialog && (
+        <OdbcConnectionDialog
+          title={
+            odbcDialog === "reverse"
+              ? "Reverse Engineering (ODBC)"
+              : odbcDialog === "save"
+                ? "Add ODBC connection"
+                : "ODBC connection"
+          }
+          onConnect={
+            odbcDialog === "reverse"
+              ? handleOdbcReverse
+              : odbcDialog === "save"
+                ? handleOdbcSave
+                : handleOdbcConnect
+          }
+          onClose={() => setOdbcDialog(null)}
         />
       )}
     </div>

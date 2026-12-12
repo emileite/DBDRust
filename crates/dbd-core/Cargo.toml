@@ -13,6 +13,7 @@ thiserror = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }
 base64 = "0.22"
 mysql = { version = "28", default-features = false, features = ["minimal-rust"] }
+odbc-api = { version = "30", default-features = false, features = ["odbc_version_3_80"] }
 
 [dev-dependencies]
 pretty_assertions = "1"

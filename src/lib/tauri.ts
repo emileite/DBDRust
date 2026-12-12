@@ -144,6 +144,21 @@ export function mysqlReverseEngineer(url: string): Promise<LoadedModel> {
   return invoke<LoadedModel>("mysql_reverse_engineer", { url });
 }
 
+/** Executes a single SQL statement against an ODBC data source. */
+export function queryOdbc(
+  connectionString: string,
+  sql: string,
+): Promise<QueryResult> {
+  return invoke<QueryResult>("query_odbc", { connectionString, sql });
+}
+
+/** Reverse engineers a database through ODBC (INFORMATION_SCHEMA). */
+export function reverseEngineerOdbc(
+  connectionString: string,
+): Promise<LoadedModel> {
+  return invoke<LoadedModel>("reverse_engineer_odbc", { connectionString });
+}
+
 /** Synchronises the model with a MySQL database (additive, optional drops). */
 export function syncMysql(
   url: string,

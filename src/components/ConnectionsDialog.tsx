@@ -6,17 +6,23 @@ interface Props {
   onUse: (connection: SavedConnection) => void;
   onAddSqlite: () => void;
   onAddMysql: () => void;
+  onAddOdbc: () => void;
   onDelete: (id: string) => void;
   onClose: () => void;
 }
 
 function maskTarget(connection: SavedConnection): string {
-  if (connection.kind !== "mysql") return connection.target;
-  return connection.target.replace(
-    /^(mysql:\/\/)([^@]*)@/,
-    (_match, protocol, credentials) =>
-      `${protocol}${credentials.split(":")[0]}@`,
-  );
+  if (connection.kind === "mysql") {
+    return connection.target.replace(
+      /^(mysql:\/\/)([^@]*)@/,
+      (_match, protocol, credentials) =>
+        `${protocol}${credentials.split(":")[0]}@`,
+    );
+  }
+  if (connection.kind === "odbc") {
+    return connection.target.replace(/(PWD|Password)=([^;]*)/gi, "$1=***");
+  }
+  return connection.target;
 }
 
 export default function ConnectionsDialog({
@@ -24,6 +30,7 @@ export default function ConnectionsDialog({
   onUse,
   onAddSqlite,
   onAddMysql,
+  onAddOdbc,
   onDelete,
   onClose,
 }: Props) {
@@ -46,6 +53,10 @@ export default function ConnectionsDialog({
             <button onClick={onAddMysql}>
               <Database size={14} strokeWidth={1.75} />
               Add MySQL...
+            </button>
+            <button onClick={onAddOdbc}>
+              <Database size={14} strokeWidth={1.75} />
+              Add ODBC...
             </button>
           </div>
 

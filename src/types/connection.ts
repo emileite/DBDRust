@@ -1,4 +1,4 @@
-export type ConnectionKind = "sqlite" | "mysql";
+export type ConnectionKind = "sqlite" | "mysql" | "odbc";
 
 export interface SavedConnection {
   id: string;

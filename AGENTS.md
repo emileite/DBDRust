@@ -150,6 +150,6 @@ A cada conjunto de alterações:
   notação (EER/EER [1,n]/Traditional/Crow's Foot), paleta/editor de datatypes, Navigator/Info e
   ferramentas de relação (1:1/1:n/n:m). **P1 concluído.**
   P2: engenharia reversa/query/sync SQLite e MySQL (validados em MySQL 8 no CI), BLOB
-  viewer/save/edit, query builder e gerenciador de conexões feitos; faltam ODBC e alterações
-  de colunas no sync. P3 (plugins, PDF/impressão, multi-documentos, Oracle/SQL Server) ainda
+  viewer/save/edit, query builder, gerenciador de conexões e ODBC (não validado, sem driver)
+  feitos; faltam alterações de colunas no sync e validação ODBC com driver. P3 (plugins, PDF/impressão, multi-documentos, Oracle/SQL Server) ainda
   não iniciado.

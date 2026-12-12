@@ -3,6 +3,7 @@ import { Database, Play, Save, Trash2 } from "lucide-react";
 import {
   mysqlQuery,
   pickBinaryFile,
+  queryOdbc,
   querySqlite,
   readFileBase64,
   saveBlobFile,
@@ -28,6 +29,8 @@ interface Props {
   onPick: () => void;
   mysqlUrl: string | null;
   onPickMysql: () => void;
+  odbcUrl: string | null;
+  onPickOdbc: () => void;
 }
 
 export default function QueryPanel({
@@ -35,12 +38,18 @@ export default function QueryPanel({
   onPick,
   mysqlUrl,
   onPickMysql,
+  odbcUrl,
+  onPickOdbc,
 }: Props) {
-  const [source, setSource] = useState<"sqlite" | "mysql">("sqlite");
+  const [source, setSource] = useState<"sqlite" | "mysql" | "odbc">("sqlite");
 
   useEffect(() => {
     if (mysqlUrl) setSource("mysql");
   }, [mysqlUrl]);
+
+  useEffect(() => {
+    if (odbcUrl) setSource("odbc");
+  }, [odbcUrl]);
   const loaded = useModelStore((s) => s.loaded);
   const [sql, setSql] = useState(
     "SELECT name, type FROM sqlite_master ORDER BY name;",
@@ -122,13 +131,19 @@ export default function QueryPanel({
       setError("Connect to MySQL first.");
       return;
     }
+    if (source === "odbc" && !odbcUrl) {
+      setError("Connect ODBC first.");
+      return;
+    }
     setRunning(true);
     setError(null);
     try {
       const result =
         source === "mysql"
           ? await mysqlQuery(mysqlUrl!, sql)
-          : await querySqlite(path!, sql);
+          : source === "odbc"
+            ? await queryOdbc(odbcUrl!, sql)
+            : await querySqlite(path!, sql);
       setResult(result);
       setLastSql(sql);
       const state = useModelStore.getState();
@@ -206,28 +221,40 @@ export default function QueryPanel({
         <strong>Query</strong>
         <select
           value={source}
-          onChange={(e) => setSource(e.target.value as "sqlite" | "mysql")}
+          onChange={(e) =>
+            setSource(e.target.value as "sqlite" | "mysql" | "odbc")
+          }
         >
           <option value="sqlite">SQLite</option>
           <option value="mysql">MySQL</option>
+          <option value="odbc">ODBC</option>
         </select>
         {source === "sqlite" ? (
           <button onClick={onPick} title={path ?? undefined}>
             <Database size={14} strokeWidth={1.75} />
             {shortPath ?? "Choose SQLite database..."}
           </button>
-        ) : (
+        ) : source === "mysql" ? (
           <button onClick={onPickMysql} title={mysqlUrl ?? undefined}>
             <Database size={14} strokeWidth={1.75} />
             {mysqlUrl ? maskMysqlUrl(mysqlUrl) : "Connect MySQL..."}
+          </button>
+        ) : (
+          <button onClick={onPickOdbc} title={odbcUrl ?? undefined}>
+            <Database size={14} strokeWidth={1.75} />
+            {odbcUrl ? "ODBC connected" : "Connect ODBC..."}
           </button>
         )}
         <span className="muted">
           {source === "sqlite"
             ? (path ?? "no database selected")
-            : mysqlUrl
-              ? "MySQL connected"
-              : "not connected"}
+            : source === "mysql"
+              ? mysqlUrl
+                ? "MySQL connected"
+                : "not connected"
+              : odbcUrl
+                ? "ODBC connected"
+                : "not connected"}
         </span>
         <button onClick={saveCommand} title="Save SQL command">
           <Save size={14} strokeWidth={1.75} />
@@ -236,7 +263,14 @@ export default function QueryPanel({
         <button
           className="query-exec"
           onClick={run}
-          disabled={running || (source === "sqlite" ? !path : !mysqlUrl)}
+          disabled={
+            running ||
+            (source === "sqlite"
+              ? !path
+              : source === "mysql"
+                ? !mysqlUrl
+                : !odbcUrl)
+          }
         >
           <Play size={14} strokeWidth={1.75} />
           {running ? "Running..." : "Execute (F9)"}

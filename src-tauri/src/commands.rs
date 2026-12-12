@@ -186,3 +186,23 @@ pub fn update_blob_sqlite(
 ) -> Result<(), String> {
     dbd_core::update_blob_sqlite(&path, &table, row_id, &column, &data)
 }
+
+/// Executes a single SQL statement against an ODBC data source.
+#[tauri::command]
+pub fn query_odbc(connection_string: String, sql: String) -> Result<dbd_core::QueryResult, String> {
+    dbd_core::query_odbc(&connection_string, &sql)
+}
+
+/// Reverse engineers a database through ODBC (INFORMATION_SCHEMA).
+#[tauri::command]
+pub fn reverse_engineer_odbc(connection_string: String) -> Result<LoadedModel, String> {
+    let model = dbd_core::reverse_engineer_odbc(&connection_string)
+        .map_err(|e| format!("reverse engineering ODBC: {e}"))?;
+    let doc = dbd_core::model_to_document(&model);
+    let summary = ModelSummary::from_model(&model, &doc);
+    Ok(LoadedModel {
+        summary,
+        model,
+        xml: doc.to_xml_string(),
+    })
+}

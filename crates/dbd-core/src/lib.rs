@@ -5,6 +5,7 @@
 
 pub mod model;
 pub mod mysql_db;
+pub mod odbc_db;
 pub mod query;
 pub mod reverse;
 pub mod serialize;
@@ -17,6 +18,7 @@ pub use model::{
     QueryCommand, Region, Relation, Table,
 };
 pub use mysql_db::{query_mysql, reverse_engineer_mysql, sync_mysql};
+pub use odbc_db::{query_odbc, reverse_engineer_odbc};
 pub use query::{
     query_sqlite, read_file_base64, save_blob_base64, update_blob_sqlite, QueryResult,
 };
