@@ -151,7 +151,7 @@ A cada conjunto de alterações:
   ferramentas de relação (1:1/1:n/n:m). **P1 concluído.**
   P2: engenharia reversa/query/sync SQLite e MySQL (validados em MySQL 8 no CI), BLOB
   viewer/save/edit, query builder, gerenciador de conexões e ODBC (não validado, sem driver)
-  feitos; faltam alterações de colunas no sync e validação ODBC com driver.
+  feitos; falta alteração de colunas/tipos no sync.
   P3 concluído no escopo definido (exportação PNG/PDF/impressão, Oracle/SQL Server, plugins
   HTML Report/DataImporter/SimpleWebFront, multi-documentos, Add/Link Model, Save in DB).
   **Fora do escopo:** plugin Demo e internacionalização.

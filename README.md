@@ -16,8 +16,8 @@ Este projeto é **inspirado no excelente software de desenho de banco de dados
 > parte: exportação PNG/PDF/impressão, dialetos Oracle/SQL Server, plugins HTML Report/
 > DataImporter/SimpleWebFront, multi-documentos (abas), Add/Link Model e Save/Open in Database
 > (SQLite). **P3 concluído no escopo definido.** Fora do escopo: plugin Demo e
-> internacionalização (UI em en-US). Pendências residuais do P2: validação ODBC com driver e
-> alterações de colunas no sync. Detalhes em `GAP-ANALYSIS.md`.
+> internacionalização (UI em en-US). Pendência residual do P2: alterações de colunas/tipos no
+> sync. Detalhes em `GAP-ANALYSIS.md`.
 
 ---
 
@@ -100,8 +100,9 @@ serializá-lo de volta sem perda.
 - **Engenharia reversa SQLite**: *Database → Reverse Engineering...* lê tabelas, colunas, PK,
   FKs, índices e defaults de um arquivo `.sqlite` e monta o modelo.
 - **ODBC** (*Database → Connect ODBC...* / *Reverse Engineering (ODBC)...*): engenharia reversa
-  via `INFORMATION_SCHEMA` e Query mode ODBC. Requer driver/DSN; **não validado** neste
-  ambiente. No Linux, requer `unixODBC` em runtime.
+  via `INFORMATION_SCHEMA` e Query mode ODBC. **Validado no CI** com o driver ODBC do
+  PostgreSQL (tabelas/colunas/query; FKs dependem do driver). No Linux, requer `unixODBC` em
+  runtime.
 - **Gerenciador de conexões** (*Database → Manage Connections...*): salva conexões SQLite/MySQL
   em `connections.json` e permite reutilizá-las em reverse engineering, query e sync.
 - **MySQL** (*Database → Connect to MySQL...* / *Reverse Engineering (MySQL)...*): conexão por

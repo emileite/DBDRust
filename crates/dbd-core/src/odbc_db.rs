@@ -26,6 +26,10 @@ fn run_query(conn: &mut Connection<'_>, sql: &str) -> Result<(Vec<String>, OdbcR
         return Ok((Vec::new(), Vec::new()));
     };
 
+    if cursor.num_result_cols().map_err(|e| e.to_string())? == 0 {
+        return Ok((Vec::new(), Vec::new()));
+    }
+
     let columns: Vec<String> = cursor
         .column_names()
         .map_err(|e| e.to_string())?

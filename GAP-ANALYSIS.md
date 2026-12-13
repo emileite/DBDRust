@@ -103,7 +103,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Query mode MySQL | OK (validado) | conexão por URL, execução e grid (teste de integração) |
 | Sync MySQL | OK (validado) | aditivo + drop opcional via information_schema |
 | Gerenciador de conexões | OK | salvas em connections.json (SQLite/MySQL); usar/excluir |
-| ODBC | Parcial (não validado) | reverse via INFORMATION_SCHEMA + query; requer driver/DSN |
+| ODBC | OK (validado em CI) | reverse (tabelas/colunas) + query via PostgreSQL ODBC; FKs best-effort conforme driver |
 | Query mode (SQLite/MySQL) | OK | editor, execução, grid, DML, comandos/histórico, builder, BLOB viewer/save/edit (SQLite via rowid); validado em SQLite e MySQL 8 |
 | Exportar imagem (PNG) | OK | File → Save Model as Image... (view atual) |
 | Export PDF / Print | OK | PNG em PDF A4; Print via window.print |
@@ -117,7 +117,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Dialetos Oracle / SQL Server | OK (básico) | CREATE TABLE, PK, FK, índices separados, identity; sem triggers/sequences |
 | FireBird | Fora do escopo | removido do MVP |
 
-Testes atuais: 37 (roundtrip, sql, serialize, reverse, query, sync, html_report, data_import, simple_web_front, db_storage, mysql em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
+Testes atuais: 38 (roundtrip, sql, serialize, reverse, query, sync, html_report, data_import, simple_web_front, db_storage, mysql e odbc em CI) cobrindo `order.xml` (14/58/11/16/3/2/36),
 `db-sql-create-test.xml` (2/8/1/4) e `bookshop.xml` (10/51/12/22/0/0/43).
 
 ---
@@ -138,7 +138,7 @@ Testes atuais: 37 (roundtrip, sql, serialize, reverse, query, sync, html_report,
 
 ### P2 — banco de dados
 6. **Engenharia reversa SQLite e MySQL** (validada), **gerenciador de conexões** e **ODBC**
-   (reverse/query, não validado por falta de driver) feitos.
+   (reverse/query validados em CI via PostgreSQL ODBC) feitos.
 7. **Sincronização SQLite e MySQL** (aditiva + drop opcional, validada) feitas; faltam
    alterações de colunas/tipos.
 8. **Query mode SQLite/MySQL** (editor + grid + DML + comandos/histórico + builder + BLOB

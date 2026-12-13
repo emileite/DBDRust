@@ -25,6 +25,18 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=30
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: dbdrust
+          POSTGRES_DB: dbdrust_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
 
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +46,7 @@ jobs:
       - name: Install unixODBC development files
         run: |
           sudo apt-get update
-          sudo apt-get install -y unixodbc-dev
+          sudo apt-get install -y unixodbc-dev odbc-postgresql
 
       - name: Format
         run: cargo fmt --check
@@ -45,4 +57,5 @@ jobs:
       - name: Test (including MySQL integration)
         env:
           DBDRUST_MYSQL_URL: mysql://root:dbdrust@127.0.0.1:3307/dbdrust_test
+          DBDRUST_ODBC_CONNECTION_STRING: "Driver={PostgreSQL Unicode};Server=127.0.0.1;Port=5433;Database=dbdrust_test;Uid=postgres;Pwd=dbdrust;"
         run: cargo test -p dbd-core
