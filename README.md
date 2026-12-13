@@ -83,11 +83,17 @@ serializá-lo de volta sem perda.
 - **Relações**: criar arrastando da borda de uma tabela até outra (gera a coluna de FK na
   tabela de destino); a toolbar define o tipo (**1:1**, **1:n**, **n:m**). A linha pode sair
   e entrar em qualquer um dos **4 lados** da tabela e escolhe automaticamente o lado mais
-  próximo da outra tabela, inclusive durante o arrasto. Editar nome,
+  próximo da outra tabela, inclusive durante o arrasto. Ao criar, a coluna FK é gerada
+  automaticamente na tabela de destino seguindo o original (`TableNameInRefs`,
+  `FKPrefix`/`FKPostfix`, sufixo `_2` em auto-relacionamento e PK para relações
+  identificadoras), e o índice `Tabela_FKIndexN` é criado/atualizado quando a RefDef e
+  `CreateFKRefDefIndex` estão ativos. Editar nome,
   cardinalidade, campos da FK, `Matching`, optional start/end, `ON DELETE`/`ON UPDATE`,
   gerar-FK, comentários e excluir. A aresta é selecionável no canvas.
 - **Índices**: adicionar/editar/remover índices por tabela (INDEX/UNIQUE/FULLTEXT) e marcar
-  as colunas que os compõem. O `PRIMARY` é derivado das colunas PK.
+  as colunas que os compõem. Novos índices são nomeados como no original
+  (`Tabela_index<id>`); o `PRIMARY` é derivado das colunas PK e os índices de FK são
+  recalculados ao alterar a relação.
 - **Standard Inserts**, **Table Type** (MyISAM/InnoDB/MEMORY/MERGE), **Table Prefix**,
   **is n:m** e **Table Options** (MySQL) no editor de tabela. Overrides de tipo/prefixo por
   região são aplicados no SQL.

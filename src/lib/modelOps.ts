@@ -74,6 +74,160 @@ function syncPrimaryIndex(table: Table, allocId: () => number): void {
   }
 }
 
+function reindexColumns(table: Table): void {
+  table.columns.forEach((column, index) => {
+    column.pos = index;
+  });
+}
+
+function datatypeDefaults(model: Model, datatypeId: number): boolean[] {
+  const datatype = model.datatypes.find((dt) => dt.id === datatypeId);
+  return datatype ? [...datatype.option_defaults] : [];
+}
+
+function isIdentifyingKind(kind: number): boolean {
+  return kind === 0 || kind === 1 || kind === 4;
+}
+
+function fkColumnName(
+  settings: Model["settings"],
+  src: Table,
+  dest: Table,
+  sourceColumn: Column,
+): string {
+  const prefix = settings.fk_prefix ?? "";
+  const postfix = settings.fk_postfix ?? "";
+  let mapped: string;
+  if (settings.table_name_in_refs) {
+    const tablePrefix = `${src.name}_`;
+    mapped = sourceColumn.name.startsWith(tablePrefix)
+      ? sourceColumn.name
+      : `${tablePrefix}${prefix}${sourceColumn.name}${postfix}`;
+  } else {
+    mapped = `${prefix}${sourceColumn.name}${postfix}`;
+  }
+  if (src.id === dest.id && mapped === sourceColumn.name) {
+    mapped = `${mapped}_2`;
+  }
+  return mapped;
+}
+
+/**
+ * Mirrors DBDesigner `CheckAllRelations`: keeps FK columns and their FK
+ * definition indexes in sync with the relation PK -> FK mappings.
+ */
+function checkRelations(model: Model): Model {
+  const next = structuredClone(model);
+  const allocId = () => nextId(next);
+  const settings = next.settings;
+
+  for (const relation of next.relations) {
+    if (relation.kind === 3) continue;
+    const src = next.tables.find((t) => t.id === relation.src_table);
+    const dest = next.tables.find((t) => t.id === relation.dest_table);
+    if (!src || !dest) continue;
+
+    const pkColumns = src.columns.filter((column) => column.primary_key);
+    const pkNames = new Set(pkColumns.map((column) => column.name.toLowerCase()));
+    const kept = relation.fk_fields.filter(([srcName]) =>
+      pkNames.has(srcName.toLowerCase()),
+    );
+    const mapped = new Set(kept.map(([srcName]) => srcName.toLowerCase()));
+    for (const pkColumn of pkColumns) {
+      if (!mapped.has(pkColumn.name.toLowerCase())) {
+        kept.push([pkColumn.name, fkColumnName(settings, src, dest, pkColumn)]);
+      }
+    }
+    relation.fk_fields = kept;
+
+    const identifying = isIdentifyingKind(relation.kind);
+    for (const [srcName, destName] of kept) {
+      const srcColumn = src.columns.find(
+        (column) => column.name.toLowerCase() === srcName.toLowerCase(),
+      );
+      if (!srcColumn || !destName) continue;
+
+      let destColumn = dest.columns.find(
+        (column) => column.name.toLowerCase() === destName.toLowerCase(),
+      );
+      const defaults = datatypeDefaults(next, srcColumn.id_datatype);
+      if (!destColumn) {
+        const pkCount = dest.columns.filter((column) => column.primary_key).length;
+        destColumn = {
+          id: allocId(),
+          name: destName,
+          pos: pkCount,
+          id_datatype: srcColumn.id_datatype,
+          datatype_params: srcColumn.datatype_params,
+          width: srcColumn.width,
+          prec: srcColumn.prec,
+          primary_key: identifying,
+          not_null: srcColumn.not_null,
+          auto_inc: false,
+          is_foreign_key: true,
+          default_value: "",
+          comments: "",
+          option_selected: defaults,
+        };
+        dest.columns.splice(pkCount, 0, destColumn);
+        reindexColumns(dest);
+      } else {
+        destColumn.is_foreign_key = true;
+        if (identifying) destColumn.primary_key = true;
+        destColumn.id_datatype = srcColumn.id_datatype;
+        destColumn.datatype_params = srcColumn.datatype_params;
+        destColumn.option_selected = defaults;
+      }
+    }
+
+    const fkColumnIds = kept
+      .map(([, destName]) =>
+        dest.columns.find(
+          (column) => column.name.toLowerCase() === destName.toLowerCase(),
+        ),
+      )
+      .filter((column): column is Column => column !== undefined)
+      .map((column) => column.id);
+
+    const fkIndex = dest.indices.find(
+      (index) => index.fk_ref_def_obj_id === relation.id,
+    );
+    if (!relation.create_ref_def) {
+      if (fkIndex) {
+        dest.indices = dest.indices.filter((index) => index !== fkIndex);
+      }
+    } else if (fkIndex) {
+      if (fkColumnIds.length === 0) {
+        dest.indices = dest.indices.filter((index) => index !== fkIndex);
+      } else {
+        fkIndex.columns = fkColumnIds.map((id) => ({
+          id_column: id,
+          length_param: 0,
+        }));
+      }
+    } else if (settings.create_fk_ref_def_index && fkColumnIds.length > 0) {
+      const indexCount = dest.indices.filter(
+        (index) => index.fk_ref_def_obj_id > -1,
+      ).length;
+      dest.indices.push({
+        id: allocId(),
+        name: `${dest.name}_FKIndex${indexCount + 1}`,
+        kind: 1,
+        fk_ref_def_obj_id: relation.id,
+        columns: fkColumnIds.map((id) => ({
+          id_column: id,
+          length_param: 0,
+        })),
+      });
+    }
+  }
+
+  for (const table of next.tables) {
+    syncPrimaryIndex(table, allocId);
+  }
+  return next;
+}
+
 export function createTable(model: Model, x = 80, y = 80): Model {
   const next = clone(model);
   const base = nextId(next);
@@ -259,29 +413,6 @@ export function createRelation(
   const dest = next.tables.find((t) => t.id === destTableId);
   if (!src || !dest) return model;
 
-  const srcColumn = src.columns.find((c) => c.primary_key) ?? src.columns[0];
-  if (!srcColumn) return model;
-
-  let destColumn = dest.columns.find(
-    (c) => c.name.toLowerCase() === srcColumn.name.toLowerCase(),
-  );
-  if (!destColumn) {
-    const columnId = nextId(next);
-    destColumn = {
-      ...structuredClone(srcColumn),
-      id: columnId,
-      pos: dest.columns.length,
-      primary_key: false,
-      auto_inc: false,
-      is_foreign_key: true,
-      default_value: "",
-      comments: "",
-    };
-    dest.columns.push(destColumn);
-  } else {
-    destColumn.is_foreign_key = true;
-  }
-
   const relationId = nextId(next);
   const used = new Set(next.relations.map((r) => r.name.toLowerCase()));
   let n = 1;
@@ -293,8 +424,8 @@ export function createRelation(
     kind,
     src_table: srcTableId,
     dest_table: destTableId,
-    fk_fields: [[srcColumn.name, destColumn.name] as [string, string]],
-    create_ref_def: true,
+    fk_fields: [],
+    create_ref_def: next.settings.activate_ref_def_for_new_relations ?? false,
     matching: 0,
     on_delete: 3,
     on_update: 3,
@@ -305,7 +436,7 @@ export function createRelation(
     fk_fields_comments: "",
   });
 
-  return next;
+  return checkRelations(next);
 }
 
 export function updateRelation(
@@ -315,14 +446,23 @@ export function updateRelation(
 ): Model {
   const next = clone(model);
   const relation = next.relations.find((r) => r.id === relationId);
-  if (relation) Object.assign(relation, patch);
-  return next;
+  if (!relation) return model;
+  Object.assign(relation, patch);
+  return checkRelations(next);
 }
 
 export function deleteRelation(model: Model, relationId: number): Model {
   const next = clone(model);
+  const removed = next.relations.some((r) => r.id === relationId);
   next.relations = next.relations.filter((r) => r.id !== relationId);
-  return next;
+  if (removed) {
+    for (const table of next.tables) {
+      table.indices = table.indices.filter(
+        (index) => index.fk_ref_def_obj_id !== relationId,
+      );
+    }
+  }
+  return checkRelations(next);
 }
 
 // ---- Índices ----
@@ -332,17 +472,13 @@ export function addIndex(model: Model, tableId: number): Model {
   const table = next.tables.find((t) => t.id === tableId);
   if (!table) return model;
 
-  const used = new Set(table.indices.map((i) => i.name.toLowerCase()));
-  let n = 1;
-  while (used.has(`index_${n}`)) n += 1;
-
-  const column = table.columns.find((c) => !c.primary_key) ?? table.columns[0];
+  const indexId = nextId(next);
   table.indices.push({
-    id: nextId(next),
-    name: `Index_${n}`,
+    id: indexId,
+    name: `${table.name}_index${indexId}`,
     kind: 1,
     fk_ref_def_obj_id: -1,
-    columns: column ? [{ id_column: column.id, length_param: 0 }] : [],
+    columns: [],
   });
   return next;
 }

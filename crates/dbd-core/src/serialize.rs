@@ -477,6 +477,17 @@ pub fn model_to_document(model: &Model) -> Document {
                 "CreateSQLforLinkedObjects",
                 model.settings.create_sql_for_linked_objects,
             ),
+            a_bool("TableNameInRefs", model.settings.table_name_in_refs),
+            a_bool(
+                "ActivateRefDefForNewRelations",
+                model.settings.activate_ref_def_for_new_relations,
+            ),
+            a("FKPrefix", &model.settings.fk_prefix),
+            a("FKPostfix", &model.settings.fk_postfix),
+            a_bool(
+                "CreateFKRefDefIndex",
+                model.settings.create_fk_ref_def_index,
+            ),
         ],
         vec![],
     );

@@ -285,7 +285,10 @@ pub struct Index {
 
 ### 6.3 Relações
 
-- Criar arrastando; escolher `Kind` e preencher `FKFields` (Src=Dest).
+- Criar arrastando; escolher `Kind` e preencher `FKFields` (Src=Dest). A coluna FK de
+  destino é criada automaticamente como no original (`TableNameInRefs`, `FKPrefix`,
+  `FKPostfix`, `_2` para auto-relacionamento, PK em relações identificadoras); o índice
+  `Tabela_FKIndexN` é criado/atualizado conforme `CreateRefDef`/`CreateFKRefDefIndex`.
 - `RefDef` editável: `Matching`, `OnDelete`, `OnUpdate` (mapa 0=RESTRICT … 4=SET DEFAULT).
 - `CreateRefDef` liga/desliga a emissão da FK no SQL.
 - `n:m` (RK_NM): criar tabela de junção com as duas FKs (como o original em

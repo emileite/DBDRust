@@ -69,6 +69,15 @@ pub struct GlobalSettings {
     pub default_data_type: i32,
     pub default_table_prefix: i32,
     pub create_sql_for_linked_objects: bool,
+    /// Use the source table name as part of generated FK column names.
+    pub table_name_in_refs: bool,
+    /// Emit the FK definition for newly created relations.
+    pub activate_ref_def_for_new_relations: bool,
+    /// Prefix/suffix added to generated FK column names.
+    pub fk_prefix: String,
+    pub fk_postfix: String,
+    /// Create an index for each relation's FK definition.
+    pub create_fk_ref_def_index: bool,
 }
 
 impl Default for GlobalSettings {
@@ -85,6 +94,11 @@ impl Default for GlobalSettings {
             default_data_type: 5,
             default_table_prefix: 0,
             create_sql_for_linked_objects: false,
+            table_name_in_refs: false,
+            activate_ref_def_for_new_relations: false,
+            fk_prefix: String::new(),
+            fk_postfix: String::new(),
+            create_fk_ref_def_index: false,
         }
     }
 }
@@ -118,6 +132,15 @@ impl GlobalSettings {
                 default_data_type: attr_i32(e, "DefaultDataType", 5),
                 default_table_prefix: attr_i32(e, "DefaultTablePrefix", 0),
                 create_sql_for_linked_objects: attr_bool(e, "CreateSQLforLinkedObjects", false),
+                table_name_in_refs: attr_bool(e, "TableNameInRefs", false),
+                activate_ref_def_for_new_relations: attr_bool(
+                    e,
+                    "ActivateRefDefForNewRelations",
+                    false,
+                ),
+                fk_prefix: attr_string(e, "FKPrefix"),
+                fk_postfix: attr_string(e, "FKPostfix"),
+                create_fk_ref_def_index: attr_bool(e, "CreateFKRefDefIndex", false),
             },
             None => Self::default(),
         }

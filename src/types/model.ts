@@ -12,6 +12,11 @@ export interface GlobalSettings {
   default_data_type: number;
   default_table_prefix: number;
   create_sql_for_linked_objects: boolean;
+  table_name_in_refs: boolean;
+  activate_ref_def_for_new_relations: boolean;
+  fk_prefix: string;
+  fk_postfix: string;
+  create_fk_ref_def_index: boolean;
 }
 
 export interface Datatype {
