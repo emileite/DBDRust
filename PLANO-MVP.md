@@ -477,6 +477,8 @@ DBDRust/
 5. Import ERwin, exportação PDF/imagem, plugins.
 
 **Desvios conscientes (registrar aqui cada um)**
+- **Plugin Demo** removido do escopo (não será implementado).
+- **Internacionalização** removida do escopo; a interface é apenas **en-US**.
 - **Export SQL como painel, não diálogo modal:** o original abre um formulário; aqui é um
   painel com as mesmas opções/modos/bancos e botões Copiar/Salvar.
 - **Persistência (implementada):** salvar aplica o `Model` editado reescrevendo apenas

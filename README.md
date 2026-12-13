@@ -15,8 +15,9 @@ Este projeto é **inspirado no excelente software de desenho de banco de dados
 > reverse engineering; query mode; sincronização; BLOB; imagens). P3 implementado em grande
 > parte: exportação PNG/PDF/impressão, dialetos Oracle/SQL Server, plugins HTML Report/
 > DataImporter/SimpleWebFront, multi-documentos (abas), Add/Link Model e Save/Open in Database
-> (SQLite). Faltam: plugin Demo, i18n, validação ODBC com driver e alterações de colunas no
-> sync. Detalhes em `GAP-ANALYSIS.md`.
+> (SQLite). **P3 concluído no escopo definido.** Fora do escopo: plugin Demo e
+> internacionalização (UI em en-US). Pendências residuais do P2: validação ODBC com driver e
+> alterações de colunas no sync. Detalhes em `GAP-ANALYSIS.md`.
 
 ---
 

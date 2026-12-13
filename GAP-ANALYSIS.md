@@ -110,7 +110,7 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 | Plugin HTML Report | OK | gera relatório HTML (tabelas/colunas/índices/relações) |
 | Plugin DataImporter | OK | CSV → Standard Inserts |
 | Plugin SimpleWebFront | OK | gera front-end PHP simples |
-| Plugin Demo | Ausente | — |
+| Plugin Demo | Fora do escopo | não será implementado |
 | Multi-documentos (abas) | OK | abrir vários modelos, alternar/fechar abas |
 | Add/Link Model | OK | mescla modelo com novos IDs e offset |
 | Save in DB (SQLite) | OK | File → Open/Save in Database (tabela dbd_models) |
@@ -145,10 +145,12 @@ Testes atuais: 37 (roundtrip, sql, serialize, reverse, query, sync, html_report,
    viewer/save/edit) feitos e validados.
 
 ### P3 — extras
-9. Plugins HTML Report, DataImporter e SimpleWebFront feitos; falta Demo.
+
+**P3 concluído no escopo definido** (Demo e i18n removidos do escopo).
+9. Plugins HTML Report, DataImporter e SimpleWebFront feitos. (Plugin Demo fora do escopo.)
 10. Exportar modelo como imagem (PNG) e PDF/impressão feitos.
 11. Multi-documentos (abas), Add/Link Model e Save in DB (SQLite) feitos.
-12. Dialetos Oracle/SQL Server (básico) feitos; falta internacionalização.
+12. Dialetos Oracle/SQL Server (básico) feitos. (Internacionalização fora do escopo; UI em en-US.)
 
 ---
 
