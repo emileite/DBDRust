@@ -1753,3 +1753,21 @@ code {
   width: 100%;
   resize: vertical;
 }
+
+/* Relationship handles on all four table sides */
+.table-node .table-handle {
+  width: 8px;
+  height: 8px;
+  background: #94a3b8;
+  border: 1px solid #f8fafc;
+}
+
+.table-node .table-handle:hover,
+.table-node .table-handle.connectingfrom {
+  background: #2563eb;
+}
+
+.table-node .table-handle-target {
+  opacity: 0;
+  pointer-events: none;
+}

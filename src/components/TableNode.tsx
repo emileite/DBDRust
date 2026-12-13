@@ -2,6 +2,13 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import type { Column, Datatype, Table } from "../types/model";
 import type { DisplayOptions } from "../state/useModelStore";
 
+const SIDES = [
+  ["top", Position.Top],
+  ["right", Position.Right],
+  ["bottom", Position.Bottom],
+  ["left", Position.Left],
+] as const;
+
 export type TableFlowNode = Node<
   { table: Table; datatypes: Datatype[]; display: DisplayOptions },
   "table"
@@ -30,7 +37,26 @@ export default function TableNode({ data, selected }: NodeProps) {
 
   return (
     <div className={`table-node${selected ? " selected" : ""}`}>
-      <Handle type="target" position={Position.Left} id="t" />
+      {SIDES.map(([side, position]) => (
+        <Handle
+          key={`s-${side}`}
+          type="source"
+          position={position}
+          id={`s-${side}`}
+          isConnectableEnd={false}
+          className="table-handle table-handle-source"
+        />
+      ))}
+      {SIDES.map(([side, position]) => (
+        <Handle
+          key={`t-${side}`}
+          type="target"
+          position={position}
+          id={`t-${side}`}
+          isConnectableStart={false}
+          className="table-handle table-handle-target"
+        />
+      ))}
       <div className="table-node-header">
         <span>{table.name}</span>
         <span className="table-node-count">{table.columns.length}</span>
@@ -62,7 +88,6 @@ export default function TableNode({ data, selected }: NodeProps) {
           ))}
         </div>
       )}
-      <Handle type="source" position={Position.Right} id="s" />
     </div>
   );
 }

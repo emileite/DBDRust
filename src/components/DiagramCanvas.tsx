@@ -79,6 +79,33 @@ function idFrom(nodeId: string, prefix: string): number {
   return Number(nodeId.startsWith(prefix) ? nodeId.slice(prefix.length) : nodeId);
 }
 
+function nodeCenter(node: Node): { x: number; y: number } {
+  const width = node.measured?.width ?? node.width ?? 180;
+  const height = node.measured?.height ?? node.height ?? 90;
+  return {
+    x: node.position.x + width / 2,
+    y: node.position.y + height / 2,
+  };
+}
+
+function closestEdgeHandles(
+  source: Node,
+  target: Node,
+): { sourceHandle: string; targetHandle: string } {
+  const from = nodeCenter(source);
+  const to = nodeCenter(target);
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return dx >= 0
+      ? { sourceHandle: "s-right", targetHandle: "t-left" }
+      : { sourceHandle: "s-left", targetHandle: "t-right" };
+  }
+  return dy >= 0
+    ? { sourceHandle: "s-bottom", targetHandle: "t-top" }
+    : { sourceHandle: "s-top", targetHandle: "t-bottom" };
+}
+
 export default function DiagramCanvas({
   onEditTable,
 }: {
@@ -162,6 +189,7 @@ export default function DiagramCanvas({
   const edges: Edge[] = useMemo(() => {
     if (!model) return [];
     const ids = new Set(model.tables.map((t) => t.id));
+    const nodeById = new Map(nodes.map((node) => [node.id, node]));
     return model.relations
       .filter((r) => ids.has(r.src_table) && ids.has(r.dest_table))
       .map((r) => {
@@ -173,10 +201,18 @@ export default function DiagramCanvas({
           display.notation === "crowsfoot";
         const ends = endpoints(r.kind);
         const text = cardinalityText(r.kind, display.notation);
+        const sourceNode = nodeById.get(String(r.src_table));
+        const targetNode = nodeById.get(String(r.dest_table));
+        const handles =
+          sourceNode && targetNode
+            ? closestEdgeHandles(sourceNode, targetNode)
+            : { sourceHandle: "s-right", targetHandle: "t-left" };
         return {
           id: `rel-${r.id}`,
           source: String(r.src_table),
           target: String(r.dest_table),
+          sourceHandle: handles.sourceHandle,
+          targetHandle: handles.targetHandle,
           label:
             display.showRelationNames && r.name
               ? `${r.name} (${text})`
@@ -195,6 +231,7 @@ export default function DiagramCanvas({
       });
   }, [
     model,
+    nodes,
     selectedRelationId,
     display.showRelationNames,
     display.notation,
