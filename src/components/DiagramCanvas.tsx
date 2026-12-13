@@ -79,7 +79,11 @@ function idFrom(nodeId: string, prefix: string): number {
   return Number(nodeId.startsWith(prefix) ? nodeId.slice(prefix.length) : nodeId);
 }
 
-export default function DiagramCanvas() {
+export default function DiagramCanvas({
+  onEditTable,
+}: {
+  onEditTable?: (id: number) => void;
+}) {
   const loaded = useModelStore((s) => s.loaded);
   const selectedTableId = useModelStore((s) => s.selectedTableId);
   const selectedRelationId = useModelStore((s) => s.selectedRelationId);
@@ -296,6 +300,9 @@ export default function DiagramCanvas() {
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onNodeDragStop={handleDragStop}
+        onNodeDoubleClick={(_event, node) => {
+          if (node.type === "table" && onEditTable) onEditTable(Number(node.id));
+        }}
         onNodeClick={(event, node) => {
           if (event.shiftKey || event.ctrlKey || event.metaKey) {
             toggleMultiSelection(node.id);
@@ -331,6 +338,7 @@ export default function DiagramCanvas() {
           selectTable(null);
         }}
         multiSelectionKeyCode={null}
+        zoomOnDoubleClick={false}
         deleteKeyCode={null}
         fitView
         minZoom={0.2}

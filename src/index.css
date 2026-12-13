@@ -1615,3 +1615,141 @@ code {
 .doc-tab-close:hover {
   opacity: 1;
 }
+
+/* Table Editor modal (double-click a table) */
+.table-editor-modal {
+  width: min(1120px, 96vw);
+  max-height: 90vh;
+}
+
+.table-editor-name-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  padding: 10px 14px;
+  border-bottom: 1px solid #334155;
+}
+
+.table-editor-name-row .field {
+  flex: 0 0 260px;
+  margin-bottom: 0;
+  color: #cbd5e1;
+}
+
+.table-editor-name-row .field input {
+  background: #0b1220;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+.table-editor-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 14px 0;
+  border-bottom: 1px solid #334155;
+}
+
+.table-editor-tabs button {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.table-editor-tabs button.active {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.table-editor-body {
+  overflow: auto;
+  padding: 12px 14px 16px;
+}
+
+.te-grid-header,
+.te-grid-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1.5fr 0.8fr 30px 30px 30px 1fr 1.2fr 28px;
+  gap: 6px;
+  align-items: center;
+}
+
+.te-grid-header {
+  padding: 0 2px 6px;
+  color: #94a3b8;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.te-grid-row {
+  padding: 3px 2px;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.te-grid-row input:not([type="checkbox"]),
+.te-grid-row select {
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid #475569;
+  border-radius: 5px;
+  background: #0b1220;
+  color: #f8fafc;
+  font-size: 12px;
+}
+
+.te-grid-row input[type="checkbox"] {
+  justify-self: center;
+}
+
+.table-editor-modal .tiny {
+  padding: 2px 7px;
+  border: 1px solid #475569;
+  border-radius: 5px;
+  background: #334155;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.table-editor-modal .danger {
+  padding: 5px 10px;
+  border: 1px solid #b91c1c;
+  border-radius: 5px;
+  background: #7f1d1d;
+  color: #fee2e2;
+  cursor: pointer;
+}
+
+.te-add {
+  margin-top: 10px;
+  padding: 5px 10px;
+  border: 1px solid #475569;
+  border-radius: 5px;
+  background: #334155;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.table-editor-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 660px;
+  color: #cbd5e1;
+}
+
+.table-editor-options .field input,
+.table-editor-options .field select,
+.table-editor-options .field textarea {
+  background: #0b1220;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+.table-editor-options .field textarea {
+  width: 100%;
+  resize: vertical;
+}

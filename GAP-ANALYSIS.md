@@ -130,7 +130,8 @@ Testes atuais: 38 (roundtrip, sql, serialize, reverse, query, sync, html_report,
 2. **Opções de exibição**: níveis de coluna, índices/nomes, grelha de páginas e notação
    (EER, EER [1,n], Traditional/Crow's Foot) feitos.
 3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m, override de
-   região no SQL e Table Options/Advanced feitos.
+   região no SQL e Table Options/Advanced feitos; aberto por **duplo clique** em modal, com
+   navegação por teclado (`Enter`, setas, `Page Down`, `Esc`) como no original.
 4. **Undo/redo**, atalhos, copiar/cortar/colar e multi-seleção/Select All feitos.
 5. **Atalhos** principais: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Delete` (feito).
 

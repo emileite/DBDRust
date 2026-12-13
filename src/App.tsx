@@ -149,6 +149,7 @@ export default function App() {
   } = useModelStore();
 
   const [busy, setBusy] = useState(false);
+  const [editingTableId, setEditingTableId] = useState<number | null>(null);
   const [saveInfo, setSaveInfo] = useState<string | null>(null);
   const [exportMode, setExportMode] = useState<ScriptMode | null>(null);
   const [showTools, setShowTools] = useState(true);
@@ -786,6 +787,10 @@ export default function App() {
   };
 
   useEffect(() => {
+    setEditingTableId(null);
+  }, [activeIndex]);
+
+  useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const mod = event.ctrlKey || event.metaKey;
       const target = event.target as HTMLElement | null;
@@ -1299,7 +1304,12 @@ export default function App() {
             )}
 
             <div className="canvas-column">
-              <DiagramCanvas />
+              <DiagramCanvas
+                onEditTable={(id) => {
+                  useModelStore.getState().selectTable(id);
+                  setEditingTableId(id);
+                }}
+              />
             </div>
 
             <div className="right-column">
@@ -1321,7 +1331,11 @@ export default function App() {
                 {selectedDatatypeId !== null ? (
                   <DatatypeEditor />
                 ) : selectedTableId !== null ? (
-                  <TableEditor />
+                  <aside className="sidebar">
+                    <div className="sidebar-empty">
+                      Double-click the table to open the Table Editor.
+                    </div>
+                  </aside>
                 ) : selectedRelationId !== null ? (
                   <RelationEditor />
                 ) : selectedNoteId !== null ? (
@@ -1428,6 +1442,13 @@ export default function App() {
                 : handleOdbcConnect
           }
           onClose={() => setOdbcDialog(null)}
+        />
+      )}
+
+      {editingTableId !== null && loaded && (
+        <TableEditor
+          tableId={editingTableId}
+          onClose={() => setEditingTableId(null)}
         />
       )}
     </div>
