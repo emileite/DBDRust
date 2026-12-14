@@ -131,7 +131,8 @@ Testes atuais: 38 (roundtrip, sql, serialize, reverse, query, sync, html_report,
    (EER, EER [1,n], Traditional/Crow's Foot) feitos.
 3. **Table Editor completo**: Standard Inserts, Table Type, Table Prefix, is n:m, override de
    região no SQL e Table Options/Advanced feitos; aberto por **duplo clique** em modal, com
-   navegação por teclado (`Enter`, setas, `Page Down`, `Esc`) como no original.
+   navegação por teclado (`Enter`, setas, `Page Down`, `Esc`) e **autocomplete de tipo**
+   (busca, mouse/teclado, parâmetros `INT(10)`/`VARCHAR(250)` automáticos).
 4. **Undo/redo**, atalhos, copiar/cortar/colar e multi-seleção/Select All feitos.
 5. **Atalhos** principais: `Ctrl+S/O`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Delete` (feito).
 

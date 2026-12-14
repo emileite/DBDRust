@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import DatatypeAutocomplete from "./DatatypeAutocomplete";
 import { useModelStore } from "../state/useModelStore";
 import {
   INDEX_KINDS,
@@ -177,7 +178,6 @@ export default function TableEditor({
               <div className="te-grid-header">
                 <span>Name</span>
                 <span>Type</span>
-                <span>Params</span>
                 <span>PK</span>
                 <span>NN</span>
                 <span>AI</span>
@@ -201,31 +201,14 @@ export default function TableEditor({
                       handleColumnNameKeyDown(e, index)
                     }
                   />
-                  <select
-                    value={column.id_datatype}
-                    onChange={(e) =>
-                      commitColumn(column.id, {
-                        id_datatype: Number(e.target.value),
-                      })
-                    }
-                  >
-                    {datatypes.map((dt) => (
-                      <option key={dt.id} value={dt.id}>
-                        {dt.physical_type_name
-                          ? `${dt.type_name} → ${dt.physical_type_name}`
-                          : dt.type_name}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    key={`params-${column.id}`}
-                    placeholder="params"
-                    defaultValue={column.datatype_params}
-                    onBlur={(e) =>
-                      commitColumn(column.id, {
-                        datatype_params: e.target.value,
-                      })
-                    }
+                  <DatatypeAutocomplete
+                    column={column}
+                    datatypes={datatypes}
+                    onCommit={(patch) => commitColumn(column.id, patch)}
+                    onEnterNext={() => {
+                      const next = table.columns[index + 1];
+                      if (next) focusColumn(next.id);
+                    }}
                   />
                   <input
                     type="checkbox"
