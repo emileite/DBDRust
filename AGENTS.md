@@ -51,7 +51,7 @@ rodem em qualquer ambiente sem as bibliotecas de sistema.
 ## Pré-requisitos
 
 - Rust stable (edition 2021) e Cargo.
-- Node.js 18+ e npm.
+- Node.js 24 LTS (ou 22+) e npm.
 - Linux (para rodar o app Tauri): bibliotecas `webkit2gtk-4.1`, `gtk+-3.0`, `libsoup-3.0`,
   `javascriptcoregtk-4.1` e ferramentas de build (`build-essential`, `pkg-config`).
   No Ubuntu/Zorin: `sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file
