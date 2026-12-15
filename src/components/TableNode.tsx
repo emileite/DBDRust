@@ -67,6 +67,7 @@ export default function TableNode({ data, selected }: NodeProps) {
             <div className="table-node-col" key={column.id}>
               <span className="col-name">
                 {column.primary_key && <span className="pk-badge">PK</span>}
+                {column.is_foreign_key && <span className="fk-badge">FK</span>}
                 {column.name}
               </span>
               {showType && (

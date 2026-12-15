@@ -372,15 +372,24 @@ code {
   white-space: nowrap;
 }
 
-.pk-badge {
+.pk-badge,
+.fk-badge {
   display: inline-block;
   margin-right: 5px;
   padding: 0 4px;
   border-radius: 3px;
-  background: #fde68a;
-  color: #92400e;
   font-size: 9px;
   font-weight: 700;
+}
+
+.pk-badge {
+  background: #fde68a;
+  color: #92400e;
+}
+
+.fk-badge {
+  background: #bfdbfe;
+  color: #1d4ed8;
 }
 
 .table-node-empty {

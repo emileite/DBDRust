@@ -77,7 +77,8 @@ serializá-lo de volta sem perda.
   (File/Edit/Display/Database/Plugins/Options/Windows/Help), **barra de ferramentas lateral**
   com ícones (**lucide-react**), paleta **DB Model**, **barra de status** e o diálogo
   **Export SQL Script** (copiar/salvar).
-- **Canvas de diagramas** (React Flow): tabelas como nós (com colunas), relações como
+- **Canvas de diagramas** (React Flow): tabelas como nós (com colunas; badges `PK` em
+  amarelo e `FK` em azul), relações como
   arestas com cardinalidade, pan/zoom/minimap. A ferramenta **New Table** (e nota/região/
   imagem) entra em modo de posicionamento: um preview ("mini canvas") segue o cursor e o
   objeto é criado no clique. Criar, mover e excluir tabelas; editar e
