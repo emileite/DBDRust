@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import { toPng } from "html-to-image";
-import { useModelStore, type ColumnLevel } from "./state/useModelStore";
+import {
+  useModelStore,
+  type ActiveTool,
+  type ColumnLevel,
+} from "./state/useModelStore";
 import {
   confirmDropExtraTables,
   copyText,
@@ -43,7 +47,7 @@ import {
 import type { ScriptMode } from "./types/export";
 import type { Model, ModelImage, Note, Region, Table } from "./types/model";
 import type { SavedConnection } from "./types/connection";
-import { pickImage } from "./lib/images";
+import { pickImage, type PickedImage } from "./lib/images";
 import MenuBar, { type Menu } from "./components/MenuBar";
 import ToolsPalette from "./components/ToolsPalette";
 import ModelPalette from "./components/ModelPalette";
@@ -133,7 +137,8 @@ export default function App() {
     multiSelection,
     viewport,
     activeRelationKind,
-    setActiveRelationKind,
+    activeTool,
+    setActiveTool,
     workMode,
     setWorkMode,
     switchDocument,
@@ -150,6 +155,7 @@ export default function App() {
 
   const [busy, setBusy] = useState(false);
   const [editingTableId, setEditingTableId] = useState<number | null>(null);
+  const [pendingImage, setPendingImage] = useState<PickedImage | null>(null);
   const [saveInfo, setSaveInfo] = useState<string | null>(null);
   const [exportMode, setExportMode] = useState<ScriptMode | null>(null);
   const [showTools, setShowTools] = useState(true);
@@ -528,43 +534,22 @@ export default function App() {
     }
   }
 
-  function handleAddTable() {
+  function togglePlacementTool(tool: ActiveTool) {
     const state = useModelStore.getState();
     if (!state.loaded) return;
-    const count = state.loaded.model.tables.length;
-    const next = createTable(
-      state.loaded.model,
-      120 + (count % 6) * 40,
-      120 + (count % 6) * 30,
-    );
-    state.updateModel(next);
-    state.selectTable(next.tables[next.tables.length - 1].id);
+    state.setActiveTool(state.activeTool === tool ? "pointer" : tool);
+  }
+
+  function handleAddTable() {
+    togglePlacementTool("new-table");
   }
 
   function handleAddRegion() {
-    const state = useModelStore.getState();
-    if (!state.loaded) return;
-    const count = state.loaded.model.regions.length;
-    const next = createRegion(
-      state.loaded.model,
-      80 + (count % 5) * 30,
-      80 + (count % 5) * 30,
-    );
-    state.updateModel(next);
-    state.selectRegion(next.regions[next.regions.length - 1].id);
+    togglePlacementTool("new-region");
   }
 
   function handleAddNote() {
-    const state = useModelStore.getState();
-    if (!state.loaded) return;
-    const count = state.loaded.model.notes.length;
-    const next = createNote(
-      state.loaded.model,
-      160 + (count % 6) * 40,
-      160 + (count % 6) * 30,
-    );
-    state.updateModel(next);
-    state.selectNote(next.notes[next.notes.length - 1].id);
+    togglePlacementTool("new-note");
   }
 
   async function handleAddImage() {
@@ -573,12 +558,47 @@ export default function App() {
       if (!picked) return;
       const state = useModelStore.getState();
       if (!state.loaded) return;
-      const next = createImage(state.loaded.model, picked, 160, 160);
-      state.updateModel(next);
-      state.selectImage(next.images[next.images.length - 1].id);
+      setPendingImage(picked);
+      state.setActiveTool("new-image");
     } catch (e) {
       setError(String(e));
     }
+  }
+
+  function handleSelectRelationKind(kind: number) {
+    const state = useModelStore.getState();
+    const same =
+      state.activeTool === "relation" && state.activeRelationKind === kind;
+    state.setActiveRelationKind(kind);
+    state.setActiveTool(same ? "pointer" : "relation");
+  }
+
+  function handlePlace(tool: ActiveTool, x: number, y: number) {
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    const model = state.loaded.model;
+    if (tool === "new-table") {
+      const next = createTable(model, x, y);
+      state.updateModel(next);
+      state.selectTable(next.tables[next.tables.length - 1].id);
+    } else if (tool === "new-note") {
+      const next = createNote(model, x, y);
+      state.updateModel(next);
+      state.selectNote(next.notes[next.notes.length - 1].id);
+    } else if (tool === "new-region") {
+      const next = createRegion(model, x, y);
+      state.updateModel(next);
+      state.selectRegion(next.regions[next.regions.length - 1].id);
+    } else if (tool === "new-image") {
+      if (!pendingImage) return;
+      const next = createImage(model, pendingImage, x, y);
+      state.updateModel(next);
+      state.selectImage(next.images[next.images.length - 1].id);
+      setPendingImage(null);
+    } else {
+      return;
+    }
+    state.setActiveTool("pointer");
   }
 
   function deleteSelected() {
@@ -789,6 +809,10 @@ export default function App() {
   useEffect(() => {
     setEditingTableId(null);
   }, [activeIndex]);
+
+  useEffect(() => {
+    if (activeTool !== "new-image") setPendingImage(null);
+  }, [activeTool]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -1290,13 +1314,15 @@ export default function App() {
             {showTools && (
               <ToolsPalette
                 canDelete={hasSelection}
+                activeTool={activeTool}
+                onPointer={() => setActiveTool("pointer")}
                 onNewTable={handleAddTable}
                 onNewRegion={handleAddRegion}
                 onNewNote={handleAddNote}
                 onNewImage={handleAddImage}
                 onDelete={deleteSelected}
                 activeRelationKind={activeRelationKind}
-                onSelectRelationKind={setActiveRelationKind}
+                onSelectRelationKind={handleSelectRelationKind}
                 onZoomIn={() => viewport?.zoomIn()}
                 onZoomOut={() => viewport?.zoomOut()}
                 onFitView={() => viewport?.fitView()}
@@ -1309,6 +1335,8 @@ export default function App() {
                   useModelStore.getState().selectTable(id);
                   setEditingTableId(id);
                 }}
+                onPlace={handlePlace}
+                pendingImage={pendingImage}
               />
             </div>
 

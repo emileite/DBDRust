@@ -21,7 +21,8 @@ documentação + dados + exemplos) e o port **DBDRust** deste repositório.
 - Zoom (trackbar, atalhos, status bar), grelha de posição, grelha de páginas.
 
 ### Design (modelagem)
-- Criar/mover/selecionar/excluir tabelas; nome `table_XX`; editor de tabela.
+- Criar/mover/selecionar/excluir tabelas com posicionamento por clique e preview no cursor;
+  nome `table_XX`; editor de tabela.
 - Colunas: nome, datatype (arrastar da paleta), parâmetros, NOT NULL, opções do tipo,
   auto-increment, default, comentário, reordenar.
 - PK (ícone de chave; PRIMARY automático e não removível).

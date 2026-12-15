@@ -4,6 +4,13 @@ import type { LoadedModel, Model } from "../types/model";
 export type ColumnLevel = "entity" | "pk" | "attribute" | "physical";
 export type Notation = "eer" | "eer_intervals" | "traditional" | "crowsfoot";
 export type WorkMode = "design" | "query";
+export type ActiveTool =
+  | "pointer"
+  | "relation"
+  | "new-table"
+  | "new-note"
+  | "new-region"
+  | "new-image";
 
 export interface DisplayOptions {
   columnLevel: ColumnLevel;
@@ -53,6 +60,7 @@ interface ModelState extends Selection {
   multiSelection: string[];
   viewport: ViewportActions | null;
   activeRelationKind: number;
+  activeTool: ActiveTool;
   workMode: WorkMode;
   setLoaded: (loaded: LoadedModel) => void;
   updateModel: (model: Model) => void;
@@ -64,6 +72,7 @@ interface ModelState extends Selection {
   toggleMultiSelection: (id: string) => void;
   setViewport: (viewport: ViewportActions) => void;
   setActiveRelationKind: (kind: number) => void;
+  setActiveTool: (tool: ActiveTool) => void;
   setWorkMode: (mode: WorkMode) => void;
   switchDocument: (index: number) => void;
   closeDocument: (index: number) => void;
@@ -100,6 +109,7 @@ function activated(documents: DocumentTab[], activeIndex: number) {
     past: [] as Model[],
     future: [] as Model[],
     ...noSelection,
+    activeTool: "pointer" as ActiveTool,
   };
 }
 
@@ -125,7 +135,8 @@ export const useModelStore = create<ModelState>((set) => ({
   display: defaultDisplay,
   multiSelection: [],
   viewport: null,
-  activeRelationKind: 1,
+  activeRelationKind: 2,
+  activeTool: "pointer",
   workMode: "design",
   ...noSelection,
   setLoaded: (loaded) =>
@@ -224,6 +235,7 @@ export const useModelStore = create<ModelState>((set) => ({
     })),
   setViewport: (viewport) => set({ viewport }),
   setActiveRelationKind: (kind) => set({ activeRelationKind: kind }),
+  setActiveTool: (tool) => set({ activeTool: tool }),
   setWorkMode: (mode) => set({ workMode: mode }),
   switchDocument: (index) =>
     set((state) => {
@@ -250,6 +262,7 @@ export const useModelStore = create<ModelState>((set) => ({
           past: [],
           future: [],
           ...noSelection,
+          activeTool: "pointer",
         };
       }
       if (index === state.activeIndex) {
@@ -271,6 +284,7 @@ export const useModelStore = create<ModelState>((set) => ({
       past: [],
       future: [],
       ...noSelection,
+      activeTool: "pointer",
     }),
   selectTable: (id) => set({ ...noSelection, selectedTableId: id }),
   selectRelation: (id) => set({ ...noSelection, selectedRelationId: id }),
@@ -295,6 +309,7 @@ export const useModelStore = create<ModelState>((set) => ({
           past: [],
           future: [],
           ...noSelection,
+          activeTool: "pointer",
         };
       }
       return activated(

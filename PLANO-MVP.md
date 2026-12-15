@@ -265,7 +265,8 @@ pub struct Index {
 - `ReactFlow` com `Background`, `Controls`, pan/zoom nativos.
 - Nó `TableNode`: cabeçalho com `Tablename` (edição inline) e linhas de coluna com nome,
   tipo e marcadores (PK, FK, NN, AI).
-- Botão "Nova Tabela" cria em `XPos/YPos` no centro do viewport, nome único.
+- Ferramenta "New Table" entra em modo de posicionamento: preview no cursor e criação no
+  ponto clicado (canto superior esquerdo), nome único.
 - `onNodeDragStop` grava `XPos/YPos` no modelo.
 - Relações exibidas como arestas com cardinalidade (1/N), criadas arrastando de uma coluna
   para outra tabela.
@@ -289,7 +290,9 @@ pub struct Index {
 
 ### 6.3 Relações
 
-- Criar arrastando; escolher `Kind` e preencher `FKFields` (Src=Dest). A coluna FK de
+- Escolher a ferramenta de relação, clicar na tabela origem e depois na tabela destino
+  (além do arrasto pelas alças); escolher `Kind` e preencher `FKFields` (Src=Dest). A 1:N da
+  toolbar é não-identificadora (FK, não PK). A coluna FK de
   destino é criada automaticamente como no original (`TableNameInRefs`, `FKPrefix`,
   `FKPostfix`, `_2` para auto-relacionamento, PK em relações identificadoras); o índice
   `Tabela_FKIndexN` é criado/atualizado conforme `CreateRefDef`/`CreateFKRefDefIndex`.

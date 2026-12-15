@@ -78,10 +78,13 @@ serializá-lo de volta sem perda.
   com ícones (**lucide-react**), paleta **DB Model**, **barra de status** e o diálogo
   **Export SQL Script** (copiar/salvar).
 - **Canvas de diagramas** (React Flow): tabelas como nós (com colunas), relações como
-  arestas com cardinalidade, pan/zoom/minimap. Criar, mover e excluir tabelas; editar e
+  arestas com cardinalidade, pan/zoom/minimap. A ferramenta **New Table** (e nota/região/
+  imagem) entra em modo de posicionamento: um preview ("mini canvas") segue o cursor e o
+  objeto é criado no clique. Criar, mover e excluir tabelas; editar e
   adicionar/remover colunas (nome, tipo, PK, NOT NULL, auto-increment, default, comentário).
-- **Relações**: criar arrastando da borda de uma tabela até outra (gera a coluna de FK na
-  tabela de destino); a toolbar define o tipo (**1:1**, **1:n**, **n:m**). A linha pode sair
+- **Relações**: escolher a ferramenta (**1:1**, **1:n**, **n:m**), clicar na tabela origem e
+  depois na tabela destino (também é possível arrastar entre os pontos das bordas). A 1:N gera
+  uma coluna **FK** (não PK) na tabela destino, seguindo o original; a linha pode sair
   e entrar em qualquer um dos **4 lados** da tabela e escolhe automaticamente o lado mais
   próximo da outra tabela, inclusive durante o arrasto. Ao criar, a coluna FK é gerada
   automaticamente na tabela de destino seguindo o original (`TableNameInRefs`,

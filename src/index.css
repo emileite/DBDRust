@@ -1847,3 +1847,72 @@ code {
   user-select: none;
   touch-action: none;
 }
+
+/* Placement tools: cursor ghost preview */
+.diagram-canvas.tool-placing .react-flow__pane,
+.diagram-canvas.tool-relation .react-flow__pane {
+  cursor: crosshair;
+}
+
+.ghost-node {
+  pointer-events: none;
+  opacity: 0.68;
+  font-size: 12px;
+}
+
+.ghost-table {
+  min-width: 210px;
+  border: 2px dashed #2563eb;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+}
+
+.ghost-table-header {
+  padding: 7px 10px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.ghost-table-row {
+  padding: 4px 10px;
+  color: #475569;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ghost-note {
+  min-width: 160px;
+  max-width: 280px;
+  padding: 8px;
+  border: 2px dashed #2563eb;
+  border-radius: 6px;
+  background: rgba(254, 249, 195, 0.9);
+  color: #3f3f26;
+}
+
+.ghost-region {
+  width: 320px;
+  height: 220px;
+  padding: 8px;
+  border: 2px dashed #2563eb;
+  border-radius: 8px;
+  background: rgba(191, 219, 254, 0.3);
+  color: #334155;
+  font-weight: 600;
+}
+
+.ghost-image {
+  padding: 2px;
+  border: 2px dashed #2563eb;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #475569;
+}
+
+.ghost-image img {
+  display: block;
+  max-width: 220px;
+  max-height: 150px;
+  opacity: 0.85;
+}

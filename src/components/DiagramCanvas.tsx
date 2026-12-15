@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -12,8 +12,10 @@ import {
   type Node,
   type NodeTypes,
   type OnNodeDrag,
+  type ReactFlowInstance,
 } from "@xyflow/react";
-import { useModelStore } from "../state/useModelStore";
+import { useModelStore, type ActiveTool } from "../state/useModelStore";
+import type { PickedImage } from "../lib/images";
 import {
   createRelation,
   setImagePosition,
@@ -25,13 +27,24 @@ import TableNode from "./TableNode";
 import NoteNode from "./NoteNode";
 import ImageNode from "./ImageNode";
 import RegionNode from "./RegionNode";
+import GhostNode from "./GhostNode";
 
 const nodeTypes: NodeTypes = {
   table: TableNode,
   note: NoteNode,
   image: ImageNode,
   region: RegionNode,
+  ghost: GhostNode,
 };
+
+function isPlacementTool(tool: ActiveTool): boolean {
+  return (
+    tool === "new-table" ||
+    tool === "new-note" ||
+    tool === "new-region" ||
+    tool === "new-image"
+  );
+}
 
 function cardinality(kind: number): string {
   switch (kind) {
@@ -108,8 +121,12 @@ function closestEdgeHandles(
 
 export default function DiagramCanvas({
   onEditTable,
+  onPlace,
+  pendingImage,
 }: {
   onEditTable?: (id: number) => void;
+  onPlace?: (tool: ActiveTool, x: number, y: number) => void;
+  pendingImage?: PickedImage | null;
 }) {
   const loaded = useModelStore((s) => s.loaded);
   const selectedTableId = useModelStore((s) => s.selectedTableId);
@@ -127,7 +144,42 @@ export default function DiagramCanvas({
   const selectNote = useModelStore((s) => s.selectNote);
   const selectImage = useModelStore((s) => s.selectImage);
   const selectRegion = useModelStore((s) => s.selectRegion);
+  const activeTool = useModelStore((s) => s.activeTool);
+  const activeRelationKind = useModelStore((s) => s.activeRelationKind);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
+  const [relationSource, setRelationSource] = useState<number | null>(null);
+  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  const instanceRef = useRef<ReactFlowInstance | null>(null);
+
+  useEffect(() => {
+    setRelationSource(null);
+    if (!isPlacementTool(activeTool)) setCursor(null);
+  }, [activeTool, activeRelationKind]);
+
+  const toFlowPosition = (clientX: number, clientY: number) =>
+    instanceRef.current?.screenToFlowPosition({ x: clientX, y: clientY }) ??
+    null;
+
+  const ghostNode = useMemo(() => {
+    if (!cursor || !isPlacementTool(activeTool)) return null;
+    return {
+      id: "__placement-ghost__",
+      type: "ghost",
+      position: cursor,
+      data: { kind: activeTool, pendingImage: pendingImage ?? null },
+      draggable: false,
+      selectable: false,
+      connectable: false,
+      focusable: false,
+      zIndex: 1000,
+      style: { pointerEvents: "none" as const },
+    } as unknown as Node;
+  }, [activeTool, cursor, pendingImage]);
+
+  const displayNodes = useMemo(
+    () => (ghostNode ? [...nodes, ghostNode] : nodes),
+    [nodes, ghostNode],
+  );
 
   const model = loaded?.model;
 
@@ -280,6 +332,41 @@ export default function DiagramCanvas({
     }
   };
 
+  const placeAt = (clientX: number, clientY: number) => {
+    if (!isPlacementTool(activeTool) || !onPlace) return;
+    const position = toFlowPosition(clientX, clientY);
+    if (!position) return;
+    onPlace(activeTool, position.x, position.y);
+    setCursor(null);
+  };
+
+  const handleRelationTableClick = (tableId: number) => {
+    if (relationSource === null) {
+      setRelationSource(tableId);
+      setMultiSelection([]);
+      selectTable(tableId);
+      return;
+    }
+    if (relationSource === tableId) {
+      setRelationSource(null);
+      return;
+    }
+    const state = useModelStore.getState();
+    if (!state.loaded) return;
+    const next = createRelation(
+      state.loaded.model,
+      relationSource,
+      tableId,
+      state.activeRelationKind,
+    );
+    setRelationSource(null);
+    if (next === state.loaded.model) return;
+    state.updateModel(next);
+    const created = next.relations[next.relations.length - 1];
+    state.setActiveTool("pointer");
+    state.selectRelation(created.id);
+  };
+
   const handleConnect = (connection: Connection) => {
     if (connection.source === null || connection.target === null) return;
     const state = useModelStore.getState();
@@ -299,7 +386,17 @@ export default function DiagramCanvas({
   };
 
   return (
-    <div className="diagram-canvas">
+    <div
+      className={`diagram-canvas${isPlacementTool(activeTool) ? " tool-placing" : ""}${activeTool === "relation" ? " tool-relation" : ""}`}
+      onMouseMove={(event) => {
+        if (!isPlacementTool(activeTool)) return;
+        const position = toFlowPosition(event.clientX, event.clientY);
+        if (position) setCursor(position);
+      }}
+      onMouseLeave={() => {
+        if (isPlacementTool(activeTool)) setCursor(null);
+      }}
+    >
       <svg className="edge-markers" aria-hidden="true">
         <defs>
           <marker
@@ -332,15 +429,31 @@ export default function DiagramCanvas({
         </defs>
       </svg>
       <ReactFlow
-        nodes={nodes}
+        nodes={displayNodes}
         edges={edges}
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onNodeDragStop={handleDragStop}
         onNodeDoubleClick={(_event, node) => {
-          if (node.type === "table" && onEditTable) onEditTable(Number(node.id));
+          if (
+            activeTool === "pointer" &&
+            node.type === "table" &&
+            onEditTable
+          ) {
+            onEditTable(Number(node.id));
+          }
         }}
         onNodeClick={(event, node) => {
+          if (isPlacementTool(activeTool)) {
+            placeAt(event.clientX, event.clientY);
+            return;
+          }
+          if (activeTool === "relation") {
+            if (node.type === "table") {
+              handleRelationTableClick(Number(node.id));
+            }
+            return;
+          }
           if (event.shiftKey || event.ctrlKey || event.metaKey) {
             toggleMultiSelection(node.id);
             return;
@@ -363,6 +476,7 @@ export default function DiagramCanvas({
           selectRelation(id);
         }}
         onInit={(instance) => {
+          instanceRef.current = instance;
           setViewport({
             zoomIn: () => instance.zoomIn({ duration: 150 }),
             zoomOut: () => instance.zoomOut({ duration: 150 }),
@@ -370,10 +484,22 @@ export default function DiagramCanvas({
           });
         }}
         onConnect={handleConnect}
-        onPaneClick={() => {
+        onPaneClick={(event) => {
+          if (isPlacementTool(activeTool)) {
+            placeAt(event.clientX, event.clientY);
+            return;
+          }
+          if (activeTool === "relation") {
+            setRelationSource(null);
+            setMultiSelection([]);
+            selectTable(null);
+            return;
+          }
           setMultiSelection([]);
           selectTable(null);
         }}
+        nodesDraggable={activeTool === "pointer"}
+        nodesConnectable={activeTool === "pointer"}
         multiSelectionKeyCode={null}
         zoomOnDoubleClick={false}
         deleteKeyCode={null}

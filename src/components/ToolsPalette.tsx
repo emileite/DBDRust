@@ -9,9 +9,12 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import type { ActiveTool } from "../state/useModelStore";
 
 interface Props {
   canDelete: boolean;
+  activeTool: ActiveTool;
+  onPointer: () => void;
   onNewTable: () => void;
   onNewRegion: () => void;
   onNewNote: () => void;
@@ -26,6 +29,8 @@ interface Props {
 
 export default function ToolsPalette({
   canDelete,
+  activeTool,
+  onPointer,
   onNewTable,
   onNewRegion,
   onNewNote,
@@ -40,40 +45,41 @@ export default function ToolsPalette({
   return (
     <aside className="tools-palette" aria-label="Barra de ferramentas">
       <button
-        className="tool-btn active"
+        className={`tool-btn${activeTool === "pointer" ? " active" : ""}`}
+        onClick={onPointer}
         title="Select / move (pointer)"
         aria-label="Select"
       >
         <MousePointer2 size={18} strokeWidth={1.75} />
       </button>
       <button
-        className="tool-btn"
+        className={`tool-btn${activeTool === "new-table" ? " active" : ""}`}
         onClick={onNewTable}
-        title="New table"
+        title="New table (then click on the diagram)"
         aria-label="New table"
       >
         <Table2 size={18} strokeWidth={1.75} />
       </button>
       <button
-        className={`tool-btn${activeRelationKind === 0 ? " active" : ""}`}
+        className={`tool-btn${activeTool === "relation" && activeRelationKind === 0 ? " active" : ""}`}
         onClick={() => onSelectRelationKind(0)}
-        title="New 1:1 relation (then drag between tables)"
+        title="New 1:1 relation (click source table, then destination table)"
         aria-label="1:1 relation"
       >
         1:1
       </button>
       <button
-        className={`tool-btn${activeRelationKind === 1 ? " active" : ""}`}
-        onClick={() => onSelectRelationKind(1)}
-        title="New 1:n relation (then drag between tables)"
+        className={`tool-btn${activeTool === "relation" && activeRelationKind === 2 ? " active" : ""}`}
+        onClick={() => onSelectRelationKind(2)}
+        title="New 1:n relation (click source table, then destination table)"
         aria-label="1:n relation"
       >
         1:N
       </button>
       <button
-        className={`tool-btn${activeRelationKind === 3 ? " active" : ""}`}
+        className={`tool-btn${activeTool === "relation" && activeRelationKind === 3 ? " active" : ""}`}
         onClick={() => onSelectRelationKind(3)}
-        title="New n:m relation (then drag between tables)"
+        title="New n:m relation (click source table, then destination table)"
         aria-label="n:m relation"
       >
         N:M
@@ -82,25 +88,25 @@ export default function ToolsPalette({
       <div className="tool-sep" />
 
       <button
-        className="tool-btn"
+        className={`tool-btn${activeTool === "new-region" ? " active" : ""}`}
         onClick={onNewRegion}
-        title="New region"
+        title="New region (then click on the diagram)"
         aria-label="New region"
       >
         <SquareDashed size={18} strokeWidth={1.75} />
       </button>
       <button
-        className="tool-btn"
+        className={`tool-btn${activeTool === "new-note" ? " active" : ""}`}
         onClick={onNewNote}
-        title="New note"
+        title="New note (then click on the diagram)"
         aria-label="New note"
       >
         <StickyNote size={18} strokeWidth={1.75} />
       </button>
       <button
-        className="tool-btn"
+        className={`tool-btn${activeTool === "new-image" ? " active" : ""}`}
         onClick={onNewImage}
-        title="Add image from file"
+        title="Add image from file (then click on the diagram)"
         aria-label="Add image"
       >
         <ImageIcon size={18} strokeWidth={1.75} />
