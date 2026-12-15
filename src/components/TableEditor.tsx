@@ -120,8 +120,13 @@ export default function TableEditor({
     commitModel((m) => updateIndex(m, tableId, indexId, patch));
   }
 
-  const focusColumn = (columnId: number) => {
-    setTimeout(() => nameRefs.current.get(columnId)?.focus(), 0);
+  const focusColumn = (columnId: number, select = false) => {
+    setTimeout(() => {
+      const input = nameRefs.current.get(columnId);
+      if (!input) return;
+      input.focus();
+      if (select) input.select();
+    }, 0);
   };
 
   const focusFirstColumn = () => {
@@ -135,7 +140,7 @@ export default function TableEditor({
     const newId = nextId(current);
     commitModel((m) => addColumn(m, tableId));
     setTab("columns");
-    focusColumn(newId);
+    focusColumn(newId, true);
   };
 
   const handleNameKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -275,6 +280,7 @@ export default function TableEditor({
                     onEnterNext={() => {
                       const next = table.columns[index + 1];
                       if (next) focusColumn(next.id);
+                      else addColumnAndFocus();
                     }}
                   />
                   <input

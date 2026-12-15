@@ -278,7 +278,8 @@ pub struct Index {
   movível pela barra de título dentro da janela, mantendo o fluxo do original. Teclado: `Enter` no nome da tabela foca a primeira coluna;
   `Enter`/setas percorrem as colunas; `Page Down` adiciona coluna; `Esc` fecha. O tipo é
   um autocomplete (mouse/teclado) que ao ser escolhido abre `TIPO()` para tipos com
-  parâmetros; `Enter` confirma e avança para a próxima coluna.
+  parâmetros; `Enter` confirma e avança para a próxima coluna (na última, adiciona uma nova
+  coluna já com o nome selecionado).
 - Painel de propriedades para a tabela: `TableType`, `Temporary`, `Comments`.
 - Regras herdadas do original:
   - `AutoInc` + MySQL → `AUTO_INCREMENT`; SQL Server → `IDENTITY`; PostgreSQL → `SERIAL`;
