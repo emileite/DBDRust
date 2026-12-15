@@ -160,9 +160,8 @@ export default function TableEditor({
   ) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      const next = table.columns[index + 1];
-      if (next) focusColumn(next.id);
-      else event.currentTarget.blur();
+      const row = event.currentTarget.closest(".te-grid-row");
+      row?.querySelector<HTMLInputElement>(".datatype-input")?.focus();
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
       const next = table.columns[index + 1];

@@ -276,7 +276,8 @@ pub struct Index {
   `PrimaryKey`, `NotNull`, `AutoInc`, `DefaultValue`, `Comments`, opções do tipo.
 - **Duplo clique** na tabela abre o Table Editor em modal (abas Columns/Indices/Options),
   movível pela barra de título dentro da janela, mantendo o fluxo do original. Teclado: `Enter` no nome da tabela foca a primeira coluna;
-  `Enter`/setas percorrem as colunas; `Page Down` adiciona coluna; `Esc` fecha. O tipo é
+  `Enter`/setas percorrem as colunas; `Enter` no nome pula para o `Type` da linha;
+  `Page Down` adiciona coluna; `Esc` fecha. O tipo é
   um autocomplete (mouse/teclado) que ao ser escolhido abre `TIPO()` para tipos com
   parâmetros; `Enter` confirma e avança para a próxima coluna (na última, adiciona uma nova
   coluna já com o nome selecionado).

@@ -196,6 +196,7 @@ export default function DatatypeAutocomplete({
     <div className="datatype-autocomplete">
       <input
         ref={inputRef}
+        className="datatype-input"
         value={text}
         spellCheck={false}
         autoComplete="off"
