@@ -1841,3 +1841,9 @@ code {
   color: #94a3b8;
   font-size: 12px;
 }
+
+.modal-header.draggable {
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}

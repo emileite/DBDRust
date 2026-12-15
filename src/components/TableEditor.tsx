@@ -33,7 +33,67 @@ export default function TableEditor({
 }) {
   const loaded = useModelStore((s) => s.loaded);
   const [tab, setTab] = useState<Tab>("columns");
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
   const nameRefs = useRef(new Map<number, HTMLInputElement>());
+  const modalRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    offsetX: number;
+    offsetY: number;
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+  } | null>(null);
+
+  const handleHeaderPointerDown = (
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    if ((event.target as HTMLElement).closest("button")) return;
+    const modal = modalRef.current;
+    if (!modal) return;
+    const rect = modal.getBoundingClientRect();
+    const baseLeft = rect.left - offset.x;
+    const baseTop = rect.top - offset.y;
+    dragRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: offset.x,
+      offsetY: offset.y,
+      minX: -baseLeft,
+      maxX: window.innerWidth - rect.width - baseLeft,
+      minY: -baseTop,
+      maxY: window.innerHeight - rect.height - baseTop,
+    };
+    const handleMove = (moveEvent: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      const minX = drag.minX;
+      const maxX = Math.max(drag.minX, drag.maxX);
+      const minY = drag.minY;
+      const maxY = Math.max(drag.minY, drag.maxY);
+      const x = Math.min(
+        Math.max(drag.offsetX + moveEvent.clientX - drag.startX, minX),
+        maxX,
+      );
+      const y = Math.min(
+        Math.max(drag.offsetY + moveEvent.clientY - drag.startY, minY),
+        maxY,
+      );
+      setOffset({ x, y });
+    };
+    const handleUp = () => {
+      dragRef.current = null;
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleUp);
+    };
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", handleUp);
+    event.preventDefault();
+  };
 
   if (!loaded) return null;
   const table = loaded.model.tables.find((t) => t.id === tableId);
@@ -120,7 +180,9 @@ export default function TableEditor({
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
       <div
+        ref={modalRef}
         className="modal table-editor-modal"
+        style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -129,9 +191,14 @@ export default function TableEditor({
           }
         }}
       >
-        <div className="modal-header">
+        <div
+          className="modal-header draggable"
+          onPointerDown={handleHeaderPointerDown}
+        >
           <span>Table Editor</span>
-          <button onClick={onClose}>Close</button>
+          <button onPointerDown={(e) => e.stopPropagation()} onClick={onClose}>
+            Close
+          </button>
         </div>
 
         <div className="table-editor-name-row">

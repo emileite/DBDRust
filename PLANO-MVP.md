@@ -275,7 +275,7 @@ pub struct Index {
 - Incluir/remover/reordenar colunas; editar `ColName`, tipo (`idDatatype` + parâmetros),
   `PrimaryKey`, `NotNull`, `AutoInc`, `DefaultValue`, `Comments`, opções do tipo.
 - **Duplo clique** na tabela abre o Table Editor em modal (abas Columns/Indices/Options),
-  mantendo o fluxo do original. Teclado: `Enter` no nome da tabela foca a primeira coluna;
+  movível pela barra de título dentro da janela, mantendo o fluxo do original. Teclado: `Enter` no nome da tabela foca a primeira coluna;
   `Enter`/setas percorrem as colunas; `Page Down` adiciona coluna; `Esc` fecha. O tipo é
   um autocomplete (mouse/teclado) que ao ser escolhido abre `TIPO()` para tipos com
   parâmetros; `Enter` confirma e avança para a próxima coluna.
